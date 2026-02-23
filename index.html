@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="description" content="FinDB — Complete SQL for Financial Systems">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>FinDB — Complete Database Knowledge Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Sora:wght@300;400;600;700&display=swap');
+:root {
+  --font-mono: 'DM Mono', 'Courier New', monospace;
+  --font-body: 'Sora', system-ui, sans-serif;
+  --size-xs: 11px; --size-sm: 13px; --size-base: 16px; --size-lg: 22px;
+  --sp1: 8px; --sp2: 16px; --sp3: 24px; --sp4: 32px; --sp5: 40px; --sp6: 48px;
+  --bg-root: #070b18; --bg-surface: #0d1427; --bg-elevated: #111b33;
+  --bg-card: #162040; --bg-input: #0f1830; --bg-code: #09101f;
+  --border-subtle: #1e2d4d; --border-active: #2a3f6e;
+  --accent-primary: #3d7fff; --accent-glow: rgba(61,127,255,0.35);
+  --accent-secondary: #00d4aa; --accent-warn: #ffb347;
+  --accent-danger: #ff5b6b; --accent-success: #2ddb7f;
+  --text-primary: #e8edf8; --text-secondary: #8fa3c9;
+  --text-muted: #5d7299; --text-code: #7dd3fc;
+  --text-keyword: #c4b5fd; --text-string: #86efac;
+  --text-comment: #4d6080; --text-number: #fda4af;
+  --nav-height: 68px; --nav-icon: 24px;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+  --transition: 180ms cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:var(--font-body);font-size:var(--size-base);color:var(--text-primary);background:var(--bg-root);height:100%;overflow:hidden;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent-primary);outline-offset:3px;border-radius:var(--radius-sm)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-active);border-radius:4px}
+
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:480px;margin:0 auto;position:relative}
+.screen{display:none;flex:1;overflow-y:auto;padding:var(--sp2) var(--sp2) calc(var(--nav-height) + var(--sp2))}
+.screen.active{display:block}
+
+/* NAV */
+#bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:var(--nav-height);background:var(--bg-elevated);border-top:1px solid var(--border-subtle);display:flex;align-items:stretch;z-index:100;padding-bottom:env(safe-area-inset-bottom);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#bottom-nav::after{content:'';position:absolute;right:0;top:0;bottom:0;width:16px;background:linear-gradient(to right,transparent,var(--bg-elevated));pointer-events:none;z-index:1}
+#bottom-nav::-webkit-scrollbar{display:none}
+.nav-btn{flex:0 0 auto;min-width:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;border-top:3px solid transparent;cursor:pointer;color:var(--text-muted);font-family:var(--font-mono);font-size:10px;letter-spacing:0.02em;min-height:44px;padding:var(--sp1) 6px 4px;transition:color var(--transition),border-color var(--transition);position:relative;white-space:nowrap}
+.nav-btn svg{width:var(--nav-icon);height:var(--nav-icon);stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.nav-icon-wrap{position:relative;width:34px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);transition:background var(--transition)}
+.nav-btn.active{color:var(--accent-primary);border-top-color:var(--accent-primary);box-shadow:0 -1px 8px var(--accent-glow)}
+.nav-btn.active .nav-icon-wrap{background:rgba(61,127,255,0.18);box-shadow:0 0 12px var(--accent-glow)}
+
+/* TYPOGRAPHY */
+.t-xl{font-size:var(--size-lg);font-weight:700;line-height:1.25}
+.t-md{font-size:var(--size-base);font-weight:600;line-height:1.4}
+.t-sm{font-size:var(--size-sm);font-weight:400;line-height:1.5}
+.t-xs{font-size:var(--size-xs);font-weight:400;line-height:1.4;font-family:var(--font-mono)}
+.mono{font-family:var(--font-mono)}.muted{color:var(--text-secondary)}.accent{color:var(--accent-primary)}
+
+/* CARDS */
+.card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:var(--sp2);margin-bottom:var(--sp2)}
+.card-header{display:flex;align-items:center;gap:var(--sp1);margin-bottom:var(--sp2);flex-wrap:wrap}
+.badge{font-family:var(--font-mono);font-size:var(--size-xs);padding:2px 8px;border-radius:20px;font-weight:500;letter-spacing:0.05em}
+.badge-blue{background:rgba(61,127,255,0.2);color:#7ab3ff;border:1px solid rgba(61,127,255,0.3)}
+.badge-teal{background:rgba(0,212,170,0.15);color:#2ee8bc;border:1px solid rgba(0,212,170,0.3)}
+.badge-warn{background:rgba(255,179,71,0.15);color:#ffca7a;border:1px solid rgba(255,179,71,0.3)}
+.badge-success{background:rgba(45,219,127,0.15);color:#5fe8a0;border:1px solid rgba(45,219,127,0.3)}
+.badge-danger{background:rgba(255,91,107,0.15);color:#ff8c96;border:1px solid rgba(255,91,107,0.3)}
+.badge-purple{background:rgba(167,139,250,0.15);color:#c4b5fd;border:1px solid rgba(167,139,250,0.3)}
+.badge-orange{background:rgba(251,146,60,0.15);color:#fb923c;border:1px solid rgba(251,146,60,0.3)}
+
+/* SQL BLOCKS */
+.sql-block{background:var(--bg-code);border:1px solid var(--border-subtle);border-left:3px solid var(--accent-primary);border-radius:var(--radius-sm);padding:var(--sp2);font-family:var(--font-mono);font-size:var(--size-sm);line-height:1.6;overflow-x:auto;margin:var(--sp1) 0;position:relative;white-space:pre}
+.sql-block.teal{border-left-color:var(--accent-secondary)}
+.sql-block.warn{border-left-color:var(--accent-warn)}
+.sql-block.purple{border-left-color:#a78bfa}
+.sql-block .kw{color:var(--text-keyword);font-weight:500}
+.sql-block .fn{color:var(--accent-primary)}
+.sql-block .str{color:var(--text-string)}
+.sql-block .num{color:var(--text-number)}
+.sql-block .cmt{color:var(--text-comment);font-style:italic}
+.sql-block .tbl{color:var(--accent-secondary)}
+.sql-block .col{color:var(--text-code)}
+.copy-btn{position:absolute;top:var(--sp1);right:var(--sp1);background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);color:var(--text-secondary);font-family:var(--font-mono);font-size:var(--size-xs);padding:3px 8px;cursor:pointer;min-height:30px;display:flex;align-items:center;transition:all var(--transition);z-index:2}
+.copy-btn:hover{color:var(--text-primary);border-color:var(--accent-primary)}
+
+/* EXPANDABLE */
+.expand-btn{width:100%;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-body);font-size:var(--size-sm);padding:var(--sp1) var(--sp2);min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left;margin-bottom:4px;transition:border-color var(--transition),background var(--transition)}
+.expand-btn:hover{border-color:var(--accent-primary);background:var(--bg-card)}
+.expand-btn svg{transition:transform var(--transition);flex-shrink:0}
+.expand-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.expand-content{display:none;padding:var(--sp2);border:1px solid var(--border-subtle);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);background:var(--bg-input);margin-bottom:var(--sp1)}
+.expand-content.open{display:block}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp1);min-height:44px;padding:0 var(--sp2);border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:var(--size-sm);font-weight:500;cursor:pointer;border:none;transition:all var(--transition);letter-spacing:0.02em}
+.btn-primary{background:var(--accent-primary);color:#fff}
+.btn-primary:hover{background:#5590ff;box-shadow:0 0 16px var(--accent-glow)}
+.btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border-subtle)}
+.btn-ghost:hover{color:var(--text-primary);border-color:var(--accent-primary)}
+.btn-teal{background:rgba(0,212,170,0.2);color:var(--accent-secondary);border:1px solid rgba(0,212,170,0.3)}
+.btn-teal:hover{background:rgba(0,212,170,0.3)}
+.btn-danger{background:rgba(255,91,107,0.15);color:#ff7a86;border:1px solid rgba(255,91,107,0.3)}
+.btn-danger:hover{background:rgba(255,91,107,0.25)}
+.btn-sm{min-height:36px;padding:0 var(--sp1);font-size:var(--size-xs)}
+
+/* FORMS */
+input[type="text"],textarea{width:100%;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-mono);font-size:var(--size-sm);padding:var(--sp1) var(--sp2);min-height:44px;transition:border-color var(--transition)}
+input[type="text"]:focus,textarea:focus{outline:none;border-color:var(--accent-primary);box-shadow:0 0 0 3px var(--accent-glow)}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+.select-wrap{position:relative;display:inline-block;width:100%}
+.select-wrap::after{content:'';position:absolute;right:14px;top:50%;transform:translateY(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--accent-primary);pointer-events:none}
+select{width:100%;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-mono);font-size:var(--size-sm);padding:0 var(--sp5) 0 var(--sp2);min-height:44px;cursor:pointer;appearance:none;-webkit-appearance:none;transition:border-color var(--transition)}
+select:focus{outline:none;border-color:var(--accent-primary);box-shadow:0 0 0 3px var(--accent-glow)}
+select option{background:var(--bg-elevated)}
+
+/* QUIZ */
+.quiz-option{width:100%;min-height:44px;padding:var(--sp1) var(--sp2);background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-body);font-size:var(--size-sm);text-align:left;cursor:pointer;margin-bottom:6px;transition:all var(--transition)}
+.quiz-option:not(:disabled):hover{border-color:var(--accent-primary);background:var(--bg-card)}
+.quiz-option.correct{border-color:var(--accent-success);background:rgba(45,219,127,0.12);color:#5fe8a0}
+.quiz-option.wrong{border-color:var(--accent-danger);background:rgba(255,91,107,0.12);color:#ff8c96}
+.quiz-option:disabled{cursor:default;pointer-events:none}
+.quiz-feedback{font-size:var(--size-sm);padding:var(--sp1) var(--sp2);border-radius:var(--radius-sm);margin-top:var(--sp1);display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.correct{background:rgba(45,219,127,0.1);color:var(--accent-success);border:1px solid rgba(45,219,127,0.3)}
+.quiz-feedback.wrong{background:rgba(255,91,107,0.1);color:var(--accent-danger);border:1px solid rgba(255,91,107,0.3)}
+
+/* PROGRESS */
+.progress-wrap{background:var(--bg-elevated);border-radius:100px;height:6px;overflow:hidden;margin:var(--sp1) 0}
+.progress-bar{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent-primary),var(--accent-secondary));transition:width 0.5s ease}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp2);margin-bottom:var(--sp2)}
+.stat-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:var(--sp2)}
+.stat-value{font-family:var(--font-mono);font-size:var(--size-lg);font-weight:700;color:var(--accent-primary);line-height:1;margin-bottom:4px}
+.stat-label{font-size:var(--size-xs);color:var(--text-secondary)}
+
+/* MODULE ITEMS */
+.module-item{display:flex;align-items:center;gap:var(--sp2);padding:var(--sp2);background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);margin-bottom:var(--sp1);cursor:pointer;min-height:64px;transition:border-color var(--transition),background var(--transition);text-align:left;width:100%}
+.module-item:hover{border-color:var(--accent-primary);background:var(--bg-elevated)}
+.module-icon{width:40px;height:40px;border-radius:var(--radius-sm);background:rgba(61,127,255,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.module-info{flex:1;min-width:0}
+.module-title{font-size:var(--size-sm);font-weight:600;color:var(--text-primary)}
+.module-sub{font-size:var(--size-xs);color:var(--text-secondary);margin-top:2px}
+
+/* NOTES GRID — proper grid layout for log entries */
+.notes-grid{display:grid;grid-template-columns:1fr;gap:var(--sp2)}
+.note-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:var(--sp2);display:grid;grid-template-rows:auto 1fr auto;gap:var(--sp1)}
+.note-header{display:grid;grid-template-columns:1fr auto;align-items:start;gap:var(--sp1)}
+.note-tag{font-family:var(--font-mono);font-size:var(--size-xs);color:var(--accent-primary)}
+.note-ts{font-family:var(--font-mono);font-size:var(--size-xs);color:var(--text-muted);white-space:nowrap}
+.note-body{font-size:var(--size-sm);color:var(--text-secondary);line-height:1.6;word-break:break-word}
+.note-actions{display:flex;gap:var(--sp1);justify-content:flex-end}
+
+/* PRACTICE LAB */
+.schema-block{background:var(--bg-code);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:var(--sp2);font-family:var(--font-mono);font-size:var(--size-sm);line-height:1.7;overflow-x:auto;margin-bottom:var(--sp2);white-space:pre}
+.answer-reveal{background:var(--bg-code);border:1px solid rgba(0,212,170,0.3);border-left:3px solid var(--accent-secondary);border-radius:var(--radius-sm);padding:var(--sp2);font-family:var(--font-mono);font-size:var(--size-sm);line-height:1.6;display:none;margin-top:var(--sp1);white-space:pre;overflow-x:auto}
+.answer-reveal.show{display:block}
+.result-sim{background:var(--bg-code);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);overflow:hidden;margin-top:var(--sp1)}
+.result-header{background:var(--bg-elevated);padding:6px var(--sp2);font-family:var(--font-mono);font-size:var(--size-xs);color:var(--text-secondary);border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:var(--sp1)}
+.result-dot{width:6px;height:6px;border-radius:50%;background:var(--accent-success)}
+.result-table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:var(--size-xs)}
+.result-table th{background:var(--bg-elevated);color:var(--text-secondary);padding:6px var(--sp1);text-align:left;border-bottom:1px solid var(--border-subtle);font-weight:500}
+.result-table td{padding:5px var(--sp1);color:var(--text-code);border-bottom:1px solid rgba(30,45,77,0.5)}
+.result-table tr:last-child td{border-bottom:none}
+
+/* SECTION HEADERS */
+.section-header{display:flex;align-items:center;gap:var(--sp1);margin-bottom:var(--sp2);margin-top:var(--sp3)}
+.section-header:first-child{margin-top:0}
+.section-divider{flex:1;height:1px;background:var(--border-subtle)}
+
+/* DIALECT TABS */
+.dialect-tabs{display:flex;gap:4px;margin-bottom:var(--sp1);flex-wrap:wrap}
+.dtab{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);color:var(--text-muted);font-family:var(--font-mono);font-size:var(--size-xs);padding:4px 10px;min-height:36px;cursor:pointer;transition:all var(--transition)}
+.dtab:hover{color:var(--text-primary)}
+.dtab.active{background:rgba(61,127,255,0.2);color:var(--accent-primary);border-color:var(--accent-primary)}
+.dialect-panel{display:none}.dialect-panel.active{display:block}
+
+/* COMPARE TABLE */
+.compare-table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:var(--size-xs);margin:var(--sp1) 0}
+.compare-table th{background:var(--bg-elevated);color:var(--accent-primary);padding:6px var(--sp1);text-align:left;border:1px solid var(--border-subtle)}
+.compare-table td{padding:6px var(--sp1);border:1px solid var(--border-subtle);color:var(--text-secondary);vertical-align:top}
+.compare-table tr:nth-child(even) td{background:rgba(14,26,51,0.4)}
+
+/* CHECKLIST */
+.checklist{display:flex;flex-direction:column;gap:6px}
+.check-item{display:flex;align-items:flex-start;gap:var(--sp1);padding:var(--sp1);background:var(--bg-elevated);border-radius:var(--radius-sm)}
+.check-icon{flex-shrink:0;margin-top:1px}
+
+/* TOAST */
+#toast{position:fixed;bottom:calc(var(--nav-height) + var(--sp2));left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg-elevated);border:1px solid var(--border-active);border-radius:var(--radius-sm);padding:var(--sp1) var(--sp2);font-family:var(--font-mono);font-size:var(--size-xs);color:var(--text-primary);opacity:0;transition:all 0.3s ease;z-index:200;white-space:nowrap;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* INSTALL BANNER */
+#install-banner{display:none;background:linear-gradient(135deg,rgba(61,127,255,0.2),rgba(0,212,170,0.1));border:1px solid rgba(61,127,255,0.3);border-radius:var(--radius-md);padding:var(--sp2);margin-bottom:var(--sp2);align-items:center;gap:var(--sp2)}
+#install-banner.visible{display:flex}
+
+/* UTILITY */
+.divider{height:1px;background:var(--border-subtle);margin:var(--sp2) 0}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.flex-gap{display:flex;align-items:center;gap:var(--sp1)}
+.mb1{margin-bottom:var(--sp1)}.mb2{margin-bottom:var(--sp2)}.mb3{margin-bottom:var(--sp3)}
+.mt1{margin-top:var(--sp1)}.mt2{margin-top:var(--sp2)}
+.full-width{width:100%}
+.page-title{font-size:var(--size-lg);font-weight:700;color:var(--text-primary);margin-bottom:4px}
+.page-subtitle{font-size:var(--size-sm);color:var(--text-secondary);margin-bottom:var(--sp3)}
+.hl{color:var(--accent-primary);font-family:var(--font-mono);font-size:0.9em}
+.takeaway{background:linear-gradient(135deg,rgba(61,127,255,0.1),rgba(0,212,170,0.05));border:1px solid rgba(61,127,255,0.25);border-radius:var(--radius-md);padding:var(--sp2);margin-top:var(--sp2)}
+.takeaway-title{font-family:var(--font-mono);font-size:var(--size-xs);color:var(--accent-secondary);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:var(--sp1)}
+.screen.active{animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* QUERY PLAN VIZ */
+.qplan-node{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:8px 12px;margin:4px 0;font-family:var(--font-mono);font-size:var(--size-xs);position:relative}
+.qplan-node.slow{border-left:3px solid var(--accent-danger)}
+.qplan-node.fast{border-left:3px solid var(--accent-success)}
+.qplan-node.med{border-left:3px solid var(--accent-warn)}
+.qplan-label{color:var(--text-primary);font-weight:500}
+.qplan-cost{color:var(--text-muted);font-size:10px;margin-top:2px}
+.qplan-indent{padding-left:var(--sp3)}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: DASHBOARD
+═══════════════════════════════════════════════════ -->
+<section id="screen-dashboard" class="screen active" role="main" aria-label="Dashboard">
+  <div id="install-banner" role="banner">
+    <div style="flex:1"><div class="t-sm" style="font-weight:600">Install FinDB</div><div class="t-xs muted">Offline access on any device</div></div>
+    <button class="btn btn-primary btn-sm" id="install-btn">Install</button>
+    <button class="btn btn-ghost btn-sm" id="install-dismiss" aria-label="Dismiss">✕</button>
+  </div>
+
+  <div class="flex-between mb1">
+    <div><div class="page-title">FinDB</div><div style="font-family:var(--font-mono);font-size:var(--size-xs);color:var(--text-secondary)">COMPLETE DATABASE KNOWLEDGE GUIDE</div></div>
+    <span class="badge badge-blue">v3.0</span>
+  </div>
+  <div class="page-subtitle">Everything SQL for financial systems — from basics to enterprise architecture</div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-value">28</div><div class="stat-label">Learning Topics</div></div>
+    <div class="stat-card"><div class="stat-value">20</div><div class="stat-label">Quiz Questions</div></div>
+    <div class="stat-card"><div class="stat-value">12</div><div class="stat-label">Practice Labs</div></div>
+    <div class="stat-card"><div class="stat-value" id="dash-notes-count">0</div><div class="stat-label">Your Notes</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-teal">LEARNING PATH</span></div>
+    <div class="t-sm mb2 muted">Full progression from SQL basics to enterprise finance DB architecture.</div>
+    <div class="progress-wrap mb1"><div class="progress-bar" id="overall-progress" style="width:0%"></div></div>
+    <div class="t-xs muted" id="progress-label">Start your first module</div>
+  </div>
+
+  <div class="section-header"><span class="t-xs muted mono">CORE TRACKS</span><div class="section-divider"></div></div>
+  <button type="button" class="module-item" onclick="navigate('sql')"><div class="module-icon">📐</div><div class="module-info"><div class="module-title">SQL Fundamentals</div><div class="module-sub">SELECT, JOINs, GROUP BY, CTEs, subqueries</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+  <button type="button" class="module-item" onclick="navigate('financial')"><div class="module-icon">💹</div><div class="module-info"><div class="module-title">Financial Queries</div><div class="module-sub">Reconciliation, audit, time-series, normalization</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+  <button type="button" class="module-item" onclick="navigate('advanced')"><div class="module-icon">⚡</div><div class="module-info"><div class="module-title">Advanced Topics</div><div class="module-sub">ACID, indexing, stored procs, views, optimization</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+
+  <div class="section-header"><span class="t-xs muted mono">NEW TRACKS</span><div class="section-divider"></div></div>
+  <button type="button" class="module-item" onclick="navigate('warehouse')"><div class="module-icon" style="background:rgba(0,212,170,0.15)">🏗️</div><div class="module-info"><div class="module-title">Data Warehousing</div><div class="module-sub">Star schema, SCD, fact/dim tables, partitioning</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+  <button type="button" class="module-item" onclick="navigate('dialects')"><div class="module-icon" style="background:rgba(167,139,250,0.15)">🔀</div><div class="module-info"><div class="module-title">SQL Dialects</div><div class="module-sub">PostgreSQL vs Oracle vs SQL Server vs Snowflake</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+  <button type="button" class="module-item" onclick="navigate('etl')"><div class="module-icon" style="background:rgba(255,179,71,0.15)">🔄</div><div class="module-info"><div class="module-title">ETL & Data Pipelines</div><div class="module-sub">MERGE, UPSERT, idempotent loads, error handling</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+  <button type="button" class="module-item" onclick="navigate('regulatory')"><div class="module-icon" style="background:rgba(255,91,107,0.15)">⚖️</div><div class="module-info"><div class="module-title">Regulatory Queries</div><div class="module-sub">SOX, IFRS 9, Basel III, AML patterns</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+  <button type="button" class="module-item" onclick="navigate('lab')"><div class="module-icon" style="background:rgba(45,219,127,0.15)">🧪</div><div class="module-info"><div class="module-title">Practice Lab</div><div class="module-sub">12 scenario-based challenges, all levels</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: SQL FUNDAMENTALS
+═══════════════════════════════════════════════════ -->
+<section id="screen-sql" class="screen" aria-label="SQL Basics">
+  <div class="page-title">SQL Fundamentals</div>
+  <div class="page-subtitle">Core querying skills for financial data</div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-blue">MODULE 1</span><span class="t-sm" style="font-weight:600">SELECT & Data Filtering</span></div>
+    <div class="t-sm muted mb2">Retrieve precise financial records using WHERE, BETWEEN, IN, and pattern matching.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>SQL Examples</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Q1 transactions for active accounts</span>
+<span class="kw">SELECT</span>
+    <span class="col">t.transaction_id</span>,
+    <span class="col">a.account_name</span>,
+    <span class="col">t.amount</span>,
+    <span class="col">t.transaction_date</span>,
+    <span class="col">t.currency_code</span>
+<span class="kw">FROM</span> <span class="tbl">transactions</span> t
+<span class="kw">JOIN</span> <span class="tbl">accounts</span> a
+    <span class="kw">ON</span> <span class="col">t.account_id</span> = <span class="col">a.account_id</span>
+<span class="kw">WHERE</span>
+    <span class="col">t.transaction_date</span> <span class="kw">BETWEEN</span>
+        <span class="str">'2024-01-01'</span> <span class="kw">AND</span> <span class="str">'2024-03-31'</span>
+    <span class="kw">AND</span> <span class="col">a.account_type</span> <span class="kw">IN</span>
+        (<span class="str">'ASSET'</span>, <span class="str">'LIABILITY'</span>)
+    <span class="kw">AND</span> <span class="col">t.status</span> = <span class="str">'POSTED'</span>
+<span class="kw">ORDER BY</span> <span class="col">t.transaction_date</span> <span class="kw">DESC</span>;</div>
+    </div>
+    <div id="quiz-1"><div class="t-sm mb1" style="margin-top:var(--sp1)">📝 Which clause filters a date range efficiently?</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-1',this,'correct')">BETWEEN ... AND ...</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-1',this,'wrong')">RANGE() function</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-1',this,'wrong')">DATE_RANGE operator</button><div class="quiz-feedback" id="quiz-1-fb"></div></div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Always filter by indexed columns first. Avoid <span class="hl">SELECT *</span> in production — it defeats column-level security and wastes I/O.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-blue">MODULE 2</span><span class="t-sm" style="font-weight:600">JOINs & Relational Integrity</span></div>
+    <div class="t-sm muted mb2">Connect financial entities across normalized tables.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>JOIN Types Quick Reference</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp1);margin-bottom:var(--sp1)">
+        <div style="padding:var(--sp1);background:var(--bg-elevated);border-radius:var(--radius-sm);font-size:var(--size-xs);font-family:var(--font-mono)"><div style="color:var(--accent-primary);margin-bottom:4px">INNER JOIN</div><div class="muted">Matching rows only. Confirmed transactions.</div></div>
+        <div style="padding:var(--sp1);background:var(--bg-elevated);border-radius:var(--radius-sm);font-size:var(--size-xs);font-family:var(--font-mono)"><div style="color:var(--accent-secondary);margin-bottom:4px">LEFT JOIN</div><div class="muted">All left rows + matches. Unlinked accounts.</div></div>
+        <div style="padding:var(--sp1);background:var(--bg-elevated);border-radius:var(--radius-sm);font-size:var(--size-xs);font-family:var(--font-mono)"><div style="color:var(--accent-warn);margin-bottom:4px">FULL OUTER</div><div class="muted">All rows both sides. Reconciliation gaps.</div></div>
+        <div style="padding:var(--sp1);background:var(--bg-elevated);border-radius:var(--radius-sm);font-size:var(--size-xs);font-family:var(--font-mono)"><div style="color:var(--accent-danger);margin-bottom:4px">CROSS JOIN</div><div class="muted">Cartesian product. Avoid unless intentional.</div></div>
+      </div>
+    </div>
+    <button type="button" class="expand-btn mt1" aria-expanded="false" onclick="toggleExpand(this)"><span>Multi-Table Financial JOIN</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- GL with account classification</span>
+<span class="kw">SELECT</span>
+    <span class="col">gl.account_code</span>,
+    <span class="col">coa.account_name</span>,
+    <span class="col">coa.account_class</span>,
+    <span class="fn">SUM</span>(<span class="col">gl.debit_amount</span>)  <span class="kw">AS</span> total_debits,
+    <span class="fn">SUM</span>(<span class="col">gl.credit_amount</span>) <span class="kw">AS</span> total_credits,
+    <span class="fn">SUM</span>(<span class="col">gl.debit_amount</span>
+        - <span class="col">gl.credit_amount</span>) <span class="kw">AS</span> net_balance
+<span class="kw">FROM</span> <span class="tbl">general_ledger</span> gl
+<span class="kw">INNER JOIN</span> <span class="tbl">chart_of_accounts</span> coa
+    <span class="kw">ON</span> <span class="col">gl.account_code</span> = <span class="col">coa.account_code</span>
+<span class="kw">LEFT JOIN</span> <span class="tbl">cost_centers</span> cc
+    <span class="kw">ON</span> <span class="col">gl.cost_center_id</span> = <span class="col">cc.id</span>
+<span class="kw">WHERE</span> <span class="col">gl.period_year</span> = <span class="num">2024</span>
+<span class="kw">GROUP BY</span>
+    <span class="col">gl.account_code</span>,
+    <span class="col">coa.account_name</span>,
+    <span class="col">coa.account_class</span>
+<span class="kw">ORDER BY</span>
+    <span class="col">coa.account_class</span>,
+    <span class="col">gl.account_code</span>;</div>
+    </div>
+    <div id="quiz-2"><div class="t-sm mb1" style="margin-top:var(--sp1)">📝 Which JOIN preserves all accounts even with no transactions?</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-2',this,'wrong')">INNER JOIN transactions ON ...</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-2',this,'correct')">LEFT JOIN transactions ON ...</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-2',this,'wrong')">RIGHT JOIN accounts ON ...</button><div class="quiz-feedback" id="quiz-2-fb"></div></div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Use <span class="hl">LEFT JOIN</span> when you must surface accounts with zero activity. Hiding them creates false reporting gaps.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-blue">MODULE 3</span><span class="t-sm" style="font-weight:600">Aggregation & GROUP BY</span></div>
+    <div class="t-sm muted mb2">Summarize financial data at any granularity.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Monthly Revenue Aggregation</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Monthly revenue by product line</span>
+<span class="kw">SELECT</span>
+    <span class="fn">DATE_TRUNC</span>(<span class="str">'month'</span>,
+        <span class="col">t.posted_date</span>)  <span class="kw">AS</span> period,
+    <span class="col">p.product_line</span>,
+    <span class="fn">COUNT</span>(<span class="col">t.id</span>)      <span class="kw">AS</span> tx_count,
+    <span class="fn">SUM</span>(<span class="col">t.amount</span>)    <span class="kw">AS</span> gross_revenue,
+    <span class="fn">AVG</span>(<span class="col">t.amount</span>)    <span class="kw">AS</span> avg_ticket,
+    <span class="fn">MAX</span>(<span class="col">t.amount</span>)    <span class="kw">AS</span> largest_tx
+<span class="kw">FROM</span> <span class="tbl">transactions</span> t
+<span class="kw">JOIN</span> <span class="tbl">products</span> p <span class="kw">ON</span> <span class="col">t.product_id</span> = <span class="col">p.id</span>
+<span class="kw">WHERE</span> <span class="col">t.status</span> = <span class="str">'SETTLED'</span>
+  <span class="kw">AND</span> <span class="col">t.posted_date</span> >= <span class="str">'2024-01-01'</span>
+<span class="kw">GROUP BY</span> <span class="num">1</span>, <span class="num">2</span>
+<span class="kw">HAVING</span> <span class="fn">SUM</span>(<span class="col">t.amount</span>) > <span class="num">100000</span>
+<span class="kw">ORDER BY</span> period, gross_revenue <span class="kw">DESC</span>;</div>
+    </div>
+    <div id="quiz-3"><div class="t-sm mb1" style="margin-top:var(--sp1)">📝 Accounts where total debits exceed $1M — which clause?</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-3',this,'wrong')">WHERE SUM(debit) > 1000000</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-3',this,'correct')">HAVING SUM(debit) > 1000000</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-3',this,'wrong')">FILTER(SUM(debit) > 1000000)</button><div class="quiz-feedback" id="quiz-3-fb"></div></div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted"><span class="hl">WHERE</span> filters rows before grouping. <span class="hl">HAVING</span> filters groups after aggregation. Never use <span class="hl">SELECT *</span> in aggregation queries.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-blue">MODULE 4</span><span class="t-sm" style="font-weight:600">CTEs & Window Functions</span></div>
+    <div class="t-sm muted mb2">Multi-step calculations and running totals without subquery nesting.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Running Balance with CTE + Window</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="kw">WITH</span> <span class="tbl">daily_net</span> <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        <span class="col">account_id</span>,
+        <span class="fn">DATE</span>(<span class="col">posted_date</span>) <span class="kw">AS</span> txn_date,
+        <span class="fn">SUM</span>(<span class="col">amount</span>)      <span class="kw">AS</span> daily_total
+    <span class="kw">FROM</span> <span class="tbl">ledger_entries</span>
+    <span class="kw">WHERE</span> <span class="col">status</span> = <span class="str">'POSTED'</span>
+    <span class="kw">GROUP BY</span> <span class="col">account_id</span>, <span class="fn">DATE</span>(<span class="col">posted_date</span>)
+)
+<span class="kw">SELECT</span>
+    <span class="col">account_id</span>,
+    <span class="col">txn_date</span>,
+    <span class="col">daily_total</span>,
+    <span class="fn">SUM</span>(<span class="col">daily_total</span>) <span class="kw">OVER</span> (
+        <span class="kw">PARTITION BY</span> <span class="col">account_id</span>
+        <span class="kw">ORDER BY</span> <span class="col">txn_date</span>
+        <span class="kw">ROWS UNBOUNDED PRECEDING</span>
+    ) <span class="kw">AS</span> running_balance,
+    <span class="fn">RANK</span>() <span class="kw">OVER</span> (
+        <span class="kw">PARTITION BY</span> <span class="col">account_id</span>
+        <span class="kw">ORDER BY</span> <span class="fn">SUM</span>(<span class="col">daily_total</span>) <span class="kw">DESC</span>
+    ) <span class="kw">AS</span> day_rank
+<span class="kw">FROM</span> <span class="tbl">daily_net</span>
+<span class="kw">ORDER BY</span> <span class="col">account_id</span>, <span class="col">txn_date</span>;</div>
+    </div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Chain multiple CTEs for readability. Window functions (<span class="hl">OVER</span>) compute across rows without collapsing them — essential for running balances, rankings, and lag comparisons.</div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: FINANCIAL QUERIES
+═══════════════════════════════════════════════════ -->
+<section id="screen-financial" class="screen" aria-label="Financial Queries">
+  <div class="page-title">Financial Queries</div>
+  <div class="page-subtitle">Production patterns for finance systems</div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-teal">DATA MODELING</span><span class="t-sm" style="font-weight:600">Double-Entry Schema</span></div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Core Financial Schema</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="schema-block"><span style="color:var(--accent-secondary)">accounts</span>
+  account_id    UUID PRIMARY KEY
+  account_code  VARCHAR(20) UNIQUE NOT NULL
+  account_name  VARCHAR(100) NOT NULL
+  account_type  ENUM('ASSET','LIABILITY',
+                     'EQUITY','REVENUE','EXPENSE')
+  currency_code CHAR(3) NOT NULL
+  parent_id     UUID REFERENCES accounts(id)
+  is_active     BOOLEAN DEFAULT true
+
+<span style="color:var(--accent-secondary)">journal_entries</span>
+  entry_id      UUID PRIMARY KEY
+  reference_no  VARCHAR(50) UNIQUE NOT NULL
+  entry_date    DATE NOT NULL
+  status        ENUM('DRAFT','POSTED','VOID')
+  period_id     INT REFERENCES periods(id)
+  created_by    UUID REFERENCES users(id)
+
+<span style="color:var(--accent-secondary)">journal_lines</span>  <span style="color:var(--text-comment)">-- double-entry enforcement</span>
+  line_id       UUID PRIMARY KEY
+  entry_id      UUID REFERENCES journal_entries
+  account_id    UUID REFERENCES accounts
+  debit_amount  NUMERIC(18,2) DEFAULT 0
+  credit_amount NUMERIC(18,2) DEFAULT 0
+  currency_code CHAR(3) NOT NULL
+  exchange_rate NUMERIC(12,6) DEFAULT 1
+  CONSTRAINT chk_sign CHECK (
+    (debit_amount >= 0 AND credit_amount = 0) OR
+    (credit_amount >= 0 AND debit_amount = 0)
+  )</div>
+      <p class="t-xs muted">Never store net amounts alone. Always store debit and credit as separate non-negative values. Use NUMERIC(18,2) — never FLOAT — for monetary fields.</p>
+    </div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Use CHECK constraints to enforce the sign rule at the database level. Application code can be bypassed — the DB constraint cannot.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-teal">RECONCILIATION</span><span class="t-sm" style="font-weight:600">Bank Reconciliation Pattern</span></div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>UNION ALL Reconciliation Query</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Items in ledger not in bank + vice versa</span>
+<span class="kw">SELECT</span> <span class="str">'LEDGER_ONLY'</span> <span class="kw">AS</span> source,
+    <span class="col">l.reference_no</span>, <span class="col">l.amount</span>, <span class="col">l.value_date</span>
+<span class="kw">FROM</span> <span class="tbl">ledger_transactions</span> l
+<span class="kw">LEFT JOIN</span> <span class="tbl">bank_statement_lines</span> b
+    <span class="kw">ON</span> <span class="col">l.reference_no</span> = <span class="col">b.reference_no</span>
+   <span class="kw">AND</span> <span class="col">l.amount</span> = <span class="col">b.amount</span>
+<span class="kw">WHERE</span> <span class="col">b.id</span> <span class="kw">IS NULL</span>
+  <span class="kw">AND</span> <span class="col">l.value_date</span> <span class="kw">BETWEEN</span>
+      <span class="str">'2024-01-01'</span> <span class="kw">AND</span> <span class="str">'2024-01-31'</span>
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> <span class="str">'BANK_ONLY'</span>, <span class="col">b.reference_no</span>,
+    <span class="col">b.amount</span>, <span class="col">b.value_date</span>
+<span class="kw">FROM</span> <span class="tbl">bank_statement_lines</span> b
+<span class="kw">LEFT JOIN</span> <span class="tbl">ledger_transactions</span> l
+    <span class="kw">ON</span> <span class="col">b.reference_no</span> = <span class="col">l.reference_no</span>
+   <span class="kw">AND</span> <span class="col">b.amount</span> = <span class="col">l.amount</span>
+<span class="kw">WHERE</span> <span class="col">l.id</span> <span class="kw">IS NULL</span>
+  <span class="kw">AND</span> <span class="col">b.value_date</span> <span class="kw">BETWEEN</span>
+      <span class="str">'2024-01-01'</span> <span class="kw">AND</span> <span class="str">'2024-01-31'</span>
+<span class="kw">ORDER BY</span> value_date, source;</div>
+    </div>
+    <div id="quiz-4"><div class="t-sm mb1" style="margin-top:var(--sp1)">📝 Rows in system A but not B — best technique?</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-4',this,'wrong')">INNER JOIN with DISTINCT</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-4',this,'correct')">LEFT JOIN where right-side IS NULL</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-4',this,'wrong')">EXCEPT on both tables</button><div class="quiz-feedback" id="quiz-4-fb"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-warn">AUDIT</span><span class="t-sm" style="font-weight:600">Audit Trail Queries (SOX)</span></div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Complete Audit Log Query</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="kw">SELECT</span>
+    <span class="col">al.changed_at</span>,
+    <span class="col">u.username</span>,
+    <span class="col">al.operation</span>,
+    <span class="col">al.table_name</span>,
+    <span class="col">al.record_id</span>,
+    <span class="col">al.old_values</span>::<span class="kw">jsonb</span>,
+    <span class="col">al.new_values</span>::<span class="kw">jsonb</span>,
+    <span class="col">al.ip_address</span>,
+    <span class="col">al.session_id</span>
+<span class="kw">FROM</span> <span class="tbl">audit_log</span> al
+<span class="kw">JOIN</span> <span class="tbl">users</span> u <span class="kw">ON</span> <span class="col">al.user_id</span> = <span class="col">u.id</span>
+<span class="kw">WHERE</span>
+    <span class="col">al.table_name</span> = <span class="str">'journal_entries'</span>
+    <span class="kw">AND</span> <span class="col">al.record_id</span> = <span class="str">'JE-2024-00451'</span>
+<span class="kw">ORDER BY</span> <span class="col">al.changed_at</span> <span class="kw">ASC</span>;</div>
+      <p class="t-xs muted mt1">Store old_values and new_values as JSONB. Audit tables are append-only — never UPDATE or DELETE. Use triggers to populate automatically.</p>
+    </div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Use a database trigger on INSERT/UPDATE/DELETE to write audit records. Never rely on application code alone — it can be bypassed or fail silently.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-teal">TIME-SERIES</span><span class="t-sm" style="font-weight:600">YTD vs Prior Year</span></div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>CASE WHEN Pivot Comparison</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="kw">SELECT</span>
+    <span class="col">account_code</span>,
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span>
+        <span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span> <span class="col">txn_date</span>) = <span class="num">2024</span>
+        <span class="kw">THEN</span> <span class="col">amount</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> ytd_2024,
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span>
+        <span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span> <span class="col">txn_date</span>) = <span class="num">2023</span>
+        <span class="kw">THEN</span> <span class="col">amount</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> ytd_2023,
+    <span class="fn">ROUND</span>((
+        <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> <span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span>
+            <span class="col">txn_date</span>) = <span class="num">2024</span>
+            <span class="kw">THEN</span> <span class="col">amount</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) /
+        <span class="fn">NULLIF</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span>
+            <span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span> <span class="col">txn_date</span>) = <span class="num">2023</span>
+            <span class="kw">THEN</span> <span class="col">amount</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>), <span class="num">0</span>)
+        - <span class="num">1</span>) * <span class="num">100</span>, <span class="num">2</span>
+    ) <span class="kw">AS</span> pct_change
+<span class="kw">FROM</span> <span class="tbl">revenue_transactions</span>
+<span class="kw">WHERE</span>
+    <span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span> <span class="col">txn_date</span>)
+        <span class="kw">IN</span> (<span class="num">2023</span>, <span class="num">2024</span>)
+    <span class="kw">AND</span> <span class="fn">EXTRACT</span>(<span class="kw">DOY FROM</span> <span class="col">txn_date</span>)
+        <= <span class="fn">EXTRACT</span>(<span class="kw">DOY FROM</span> <span class="kw">CURRENT_DATE</span>)
+<span class="kw">GROUP BY</span> <span class="col">account_code</span>;</div>
+    </div>
+    <div id="quiz-5"><div class="t-sm mb1" style="margin-top:var(--sp1)">📝 To safely divide where denominator may be zero, use:</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-5',this,'wrong')">COALESCE(col, 1)</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-5',this,'correct')">NULLIF(col, 0)</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-5',this,'wrong')">ISNULL(col, 0)</button><div class="quiz-feedback" id="quiz-5-fb"></div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: ADVANCED TOPICS
+═══════════════════════════════════════════════════ -->
+<section id="screen-advanced" class="screen" aria-label="Advanced Topics">
+  <div class="page-title">Advanced Topics</div>
+  <div class="page-subtitle">Enterprise-grade database engineering</div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-warn">ACID</span><span class="t-sm" style="font-weight:600">ACID Principles</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp1);margin-bottom:var(--sp2)">
+      <div class="stat-card" style="border-left:3px solid var(--accent-primary)"><div style="font-family:var(--font-mono);font-size:var(--size-sm);font-weight:700;color:var(--accent-primary)">A — Atomicity</div><div class="t-xs muted mt1">All or nothing. Payment fully posts or fully rolls back.</div></div>
+      <div class="stat-card" style="border-left:3px solid var(--accent-secondary)"><div style="font-family:var(--font-mono);font-size:var(--size-sm);font-weight:700;color:var(--accent-secondary)">C — Consistency</div><div class="t-xs muted mt1">Constraints enforced. Debits always equal credits.</div></div>
+      <div class="stat-card" style="border-left:3px solid var(--accent-warn)"><div style="font-family:var(--font-mono);font-size:var(--size-sm);font-weight:700;color:var(--accent-warn)">I — Isolation</div><div class="t-xs muted mt1">Concurrent transactions don't see partial state.</div></div>
+      <div class="stat-card" style="border-left:3px solid var(--accent-danger)"><div style="font-family:var(--font-mono);font-size:var(--size-sm);font-weight:700;color:var(--accent-danger)">D — Durability</div><div class="t-xs muted mt1">Committed data survives crashes. Written to disk.</div></div>
+    </div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>SERIALIZABLE Transaction Example</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="kw">BEGIN</span>;
+<span class="kw">SET</span> TRANSACTION <span class="kw">ISOLATION LEVEL</span> SERIALIZABLE;
+<span class="kw">SELECT</span> <span class="col">balance</span> <span class="kw">FROM</span> <span class="tbl">accounts</span>
+<span class="kw">WHERE</span> <span class="col">id</span> = <span class="str">'ACC-001'</span> <span class="kw">FOR UPDATE</span>;
+<span class="kw">UPDATE</span> <span class="tbl">accounts</span>
+<span class="kw">SET</span> <span class="col">balance</span> = <span class="col">balance</span> - <span class="num">5000.00</span>
+<span class="kw">WHERE</span> <span class="col">id</span> = <span class="str">'ACC-001'</span>
+  <span class="kw">AND</span> <span class="col">balance</span> >= <span class="num">5000.00</span>;
+<span class="kw">UPDATE</span> <span class="tbl">accounts</span>
+<span class="kw">SET</span> <span class="col">balance</span> = <span class="col">balance</span> + <span class="num">5000.00</span>
+<span class="kw">WHERE</span> <span class="col">id</span> = <span class="str">'ACC-002'</span>;
+<span class="kw">COMMIT</span>;</div>
+    </div>
+    <div id="quiz-6"><div class="t-sm mb1" style="margin-top:var(--sp1)">📝 Which isolation level prevents phantom reads?</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-6',this,'wrong')">READ COMMITTED</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-6',this,'wrong')">REPEATABLE READ</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-6',this,'correct')">SERIALIZABLE</button><div class="quiz-feedback" id="quiz-6-fb"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-blue">INDEXING</span><span class="t-sm" style="font-weight:600">Indexing Strategies</span></div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Composite, Partial & Covering Indexes</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Composite index for common report query</span>
+<span class="kw">CREATE INDEX</span> idx_txn_account_date
+    <span class="kw">ON</span> <span class="tbl">transactions</span>
+    (<span class="col">account_id</span>, <span class="col">txn_date</span> <span class="kw">DESC</span>, <span class="col">status</span>)
+<span class="kw">WHERE</span> <span class="col">status</span> <span class="kw">IN</span> (<span class="str">'POSTED'</span>, <span class="str">'SETTLED'</span>);
+
+<span class="cmt">-- Covering index: avoids heap fetch entirely</span>
+<span class="kw">CREATE INDEX</span> idx_txn_cover
+    <span class="kw">ON</span> <span class="tbl">transactions</span>
+    (<span class="col">account_id</span>, <span class="col">txn_date</span>)
+    <span class="kw">INCLUDE</span> (<span class="col">amount</span>, <span class="col">currency_code</span>);
+
+<span class="cmt">-- Read query plan</span>
+<span class="kw">EXPLAIN</span> (<span class="kw">ANALYZE</span>, BUFFERS, FORMAT JSON)
+<span class="kw">SELECT</span> <span class="col">amount</span>, <span class="col">currency_code</span>
+<span class="kw">FROM</span> <span class="tbl">transactions</span>
+<span class="kw">WHERE</span> <span class="col">account_id</span> = <span class="str">'ACC-001'</span>
+  <span class="kw">AND</span> <span class="col">txn_date</span> >= <span class="str">'2024-01-01'</span>;</div>
+    </div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Put the most selective column first. Partial indexes dramatically reduce index size for large transaction tables. Covering indexes eliminate heap fetches entirely.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-blue">QUERY PLANS</span><span class="t-sm" style="font-weight:600">Reading EXPLAIN Output</span></div>
+    <div class="t-sm muted mb2">Diagnose slow financial queries by reading the execution plan tree.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Query Plan Node Types</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div style="margin-bottom:var(--sp1)">
+        <div class="qplan-node fast"><div class="qplan-label">Index Scan using idx_txn_account_date</div><div class="qplan-cost">cost=0.43..8.45 rows=12 width=32 — ✅ Uses index</div></div>
+        <div class="qplan-indent">
+          <div class="qplan-node fast"><div class="qplan-label">Index Cond: (account_id = 'ACC-001')</div><div class="qplan-cost">Filter: (txn_date >= '2024-01-01')</div></div>
+        </div>
+      </div>
+      <div style="margin-bottom:var(--sp1)">
+        <div class="qplan-node slow"><div class="qplan-label">Seq Scan on transactions</div><div class="qplan-cost">cost=0.00..84921.00 rows=2481000 — ⚠️ Full scan! Add index.</div></div>
+        <div class="qplan-indent">
+          <div class="qplan-node slow"><div class="qplan-label">Filter: (status = 'POSTED')</div><div class="qplan-cost">Rows removed by filter: 1,204,321</div></div>
+        </div>
+      </div>
+      <div class="t-xs muted mt1">Key signals: <span class="hl">Seq Scan</span> on large tables = bad. <span class="hl">Index Scan</span> or <span class="hl">Bitmap Index Scan</span> = good. Watch for high "Rows Removed by Filter" — it means your index isn't selective enough.</div>
+    </div>
+    <button type="button" class="expand-btn mt1" aria-expanded="false" onclick="toggleExpand(this)"><span>Optimization Checklist</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="checklist">
+        <div class="check-item"><span class="check-icon" style="color:var(--accent-success)">✓</span><div class="t-xs muted">Run <span class="hl">EXPLAIN ANALYZE</span> before optimizing — never guess</div></div>
+        <div class="check-item"><span class="check-icon" style="color:var(--accent-success)">✓</span><div class="t-xs muted">Avoid functions on indexed columns: <span class="hl">YEAR(date)</span> prevents index use — use range instead</div></div>
+        <div class="check-item"><span class="check-icon" style="color:var(--accent-success)">✓</span><div class="t-xs muted">Use <span class="hl">LIMIT</span> with cursor-based pagination — never unbounded result sets</div></div>
+        <div class="check-item"><span class="check-icon" style="color:var(--accent-success)">✓</span><div class="t-xs muted">Use <span class="hl">EXISTS</span> over <span class="hl">IN</span> for correlated subqueries on large tables</div></div>
+        <div class="check-item"><span class="check-icon" style="color:var(--accent-success)">✓</span><div class="t-xs muted">Run <span class="hl">ANALYZE tablename</span> after bulk loads to update planner statistics</div></div>
+        <div class="check-item"><span class="check-icon" style="color:var(--accent-success)">✓</span><div class="t-xs muted">Partition tables with 100M+ rows by date — massively reduces scan range</div></div>
+      </div>
+    </div>
+    <div id="quiz-7"><div class="t-sm mb1" style="margin-top:var(--sp1)">📝 A Seq Scan on a 50M row table appears in EXPLAIN. What's the first thing you do?</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-7',this,'wrong')">Rewrite the query in a CTE</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-7',this,'correct')">Check if an appropriate index exists on the filtered columns</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-7',this,'wrong')">Add LIMIT to the query</button><div class="quiz-feedback" id="quiz-7-fb"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-blue">STORED PROCS</span><span class="t-sm" style="font-weight:600">Period-Close Validation</span></div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Validation Function (PostgreSQL)</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="kw">CREATE OR REPLACE FUNCTION</span>
+    validate_period_close(p_period_id <span class="kw">INT</span>)
+<span class="kw">RETURNS TABLE</span>(
+    check_name <span class="kw">TEXT</span>,
+    status     <span class="kw">TEXT</span>,
+    detail     <span class="kw">TEXT</span>
+)
+<span class="kw">LANGUAGE plpgsql AS</span> $$
+<span class="kw">BEGIN</span>
+    <span class="cmt">-- Trial balance check</span>
+    <span class="kw">RETURN QUERY</span>
+    <span class="kw">SELECT</span> <span class="str">'TRIAL_BALANCE'</span>,
+        <span class="kw">CASE WHEN</span> <span class="fn">ABS</span>(<span class="fn">SUM</span>(
+            <span class="col">debit_amount</span> - <span class="col">credit_amount</span>))
+            < <span class="num">0.01</span>
+        <span class="kw">THEN</span> <span class="str">'PASS'</span> <span class="kw">ELSE</span> <span class="str">'FAIL'</span> <span class="kw">END</span>,
+        <span class="fn">SUM</span>(<span class="col">debit_amount</span>
+            - <span class="col">credit_amount</span>)::text
+    <span class="kw">FROM</span> <span class="tbl">journal_lines</span> jl
+    <span class="kw">JOIN</span> <span class="tbl">journal_entries</span> je
+        <span class="kw">ON</span> <span class="col">jl.entry_id</span> = <span class="col">je.id</span>
+    <span class="kw">WHERE</span> <span class="col">je.period_id</span> = p_period_id
+      <span class="kw">AND</span> <span class="col">je.status</span> = <span class="str">'POSTED'</span>;
+
+    <span class="cmt">-- No draft entries</span>
+    <span class="kw">RETURN QUERY</span>
+    <span class="kw">SELECT</span> <span class="str">'NO_DRAFTS'</span>,
+        <span class="kw">CASE WHEN</span> <span class="fn">COUNT</span>(*) = <span class="num">0</span>
+            <span class="kw">THEN</span> <span class="str">'PASS'</span>
+            <span class="kw">ELSE</span> <span class="str">'FAIL'</span> <span class="kw">END</span>,
+        <span class="fn">COUNT</span>(*)::text || <span class="str">' drafts found'</span>
+    <span class="kw">FROM</span> <span class="tbl">journal_entries</span>
+    <span class="kw">WHERE</span> <span class="col">period_id</span> = p_period_id
+      <span class="kw">AND</span> <span class="col">status</span> = <span class="str">'DRAFT'</span>;
+<span class="kw">END</span>; $$;</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-success">VIEWS</span><span class="t-sm" style="font-weight:600">Materialized Views</span></div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Concurrent Refresh Pattern</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="kw">CREATE MATERIALIZED VIEW</span> mv_monthly_pnl <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    <span class="fn">DATE_TRUNC</span>(<span class="str">'month'</span>, <span class="col">je.entry_date</span>) <span class="kw">AS</span> period,
+    <span class="col">coa.account_class</span>,
+    <span class="col">coa.account_code</span>,
+    <span class="fn">SUM</span>(<span class="col">jl.debit_amount</span>)  <span class="kw">AS</span> total_debits,
+    <span class="fn">SUM</span>(<span class="col">jl.credit_amount</span>) <span class="kw">AS</span> total_credits
+<span class="kw">FROM</span> <span class="tbl">journal_lines</span> jl
+<span class="kw">JOIN</span> <span class="tbl">journal_entries</span> je <span class="kw">ON</span> <span class="col">jl.entry_id</span> = <span class="col">je.id</span>
+<span class="kw">JOIN</span> <span class="tbl">chart_of_accounts</span> coa
+    <span class="kw">ON</span> <span class="col">jl.account_id</span> = <span class="col">coa.id</span>
+<span class="kw">WHERE</span> <span class="col">je.status</span> = <span class="str">'POSTED'</span>
+<span class="kw">GROUP BY</span> <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span> <span class="kw">WITH DATA</span>;
+
+<span class="cmt">-- Unique index required for CONCURRENTLY</span>
+<span class="kw">CREATE UNIQUE INDEX ON</span> mv_monthly_pnl
+    (period, account_code);
+
+<span class="cmt">-- No table lock during refresh</span>
+<span class="kw">REFRESH MATERIALIZED VIEW CONCURRENTLY</span>
+    mv_monthly_pnl;</div>
+    </div>
+    <div id="quiz-8"><div class="t-sm mb1" style="margin-top:var(--sp1)">📝 What does REFRESH MATERIALIZED VIEW CONCURRENTLY require?</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-8',this,'wrong')">A scheduled job to run it</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-8',this,'correct')">A unique index on the materialized view</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-8',this,'wrong')">Superuser privileges</button><div class="quiz-feedback" id="quiz-8-fb"></div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: DATA WAREHOUSING
+═══════════════════════════════════════════════════ -->
+<section id="screen-warehouse" class="screen" aria-label="Data Warehousing">
+  <div class="page-title">Data Warehousing</div>
+  <div class="page-subtitle">Star schema, SCD, partitioning & large datasets</div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-teal">STAR SCHEMA</span><span class="t-sm" style="font-weight:600">Financial Data Warehouse Design</span></div>
+    <div class="t-sm muted mb2">Separate facts (what happened) from dimensions (context) for fast analytical queries.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Fact & Dimension Tables</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="schema-block"><span style="color:var(--accent-warn)">-- FACT TABLE (large, narrow, numeric)</span>
+<span style="color:var(--accent-secondary)">fact_transactions</span>
+  txn_sk          BIGINT IDENTITY  -- surrogate key
+  date_sk         INT REFERENCES dim_date
+  account_sk      INT REFERENCES dim_account
+  counterparty_sk INT REFERENCES dim_counterparty
+  currency_sk     INT REFERENCES dim_currency
+  amount          NUMERIC(18,2)
+  amount_usd      NUMERIC(18,2)    -- pre-converted
+  txn_count       INT DEFAULT 1
+
+<span style="color:var(--accent-warn)">-- DIMENSION TABLE (small, wide, descriptive)</span>
+<span style="color:var(--accent-secondary)">dim_date</span>
+  date_sk         INT PRIMARY KEY
+  full_date       DATE
+  year            INT
+  quarter         INT
+  month           INT
+  week            INT
+  day_of_week     VARCHAR(10)
+  is_business_day BOOLEAN
+  fiscal_period   VARCHAR(10)
+
+<span style="color:var(--accent-secondary)">dim_account</span>
+  account_sk      INT PRIMARY KEY
+  account_id      VARCHAR(20)
+  account_name    VARCHAR(100)
+  account_type    VARCHAR(20)
+  account_class   VARCHAR(20)
+  hierarchy_l1    VARCHAR(50)   -- Revenue > Operating
+  hierarchy_l2    VARCHAR(50)   -- Revenue > Operating > SaaS
+  is_current      BOOLEAN       -- SCD Type 2 flag</div>
+    </div>
+    <button type="button" class="expand-btn mt1" aria-expanded="false" onclick="toggleExpand(this)"><span>Star Schema Query Example</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Q4 revenue by account hierarchy (DW query)</span>
+<span class="kw">SELECT</span>
+    <span class="col">da.hierarchy_l1</span>,
+    <span class="col">da.hierarchy_l2</span>,
+    <span class="fn">SUM</span>(<span class="col">ft.amount_usd</span>)  <span class="kw">AS</span> revenue_usd,
+    <span class="fn">COUNT</span>(<span class="col">ft.txn_sk</span>)    <span class="kw">AS</span> txn_count
+<span class="kw">FROM</span> <span class="tbl">fact_transactions</span> ft
+<span class="kw">JOIN</span> <span class="tbl">dim_date</span> dd
+    <span class="kw">ON</span> <span class="col">ft.date_sk</span> = <span class="col">dd.date_sk</span>
+<span class="kw">JOIN</span> <span class="tbl">dim_account</span> da
+    <span class="kw">ON</span> <span class="col">ft.account_sk</span> = <span class="col">da.account_sk</span>
+<span class="kw">WHERE</span>
+    <span class="col">dd.year</span> = <span class="num">2024</span>
+    <span class="kw">AND</span> <span class="col">dd.quarter</span> = <span class="num">4</span>
+    <span class="kw">AND</span> <span class="col">da.account_class</span> = <span class="str">'REVENUE'</span>
+    <span class="kw">AND</span> <span class="col">da.is_current</span> = <span class="kw">true</span>
+<span class="kw">GROUP BY</span> <span class="col">da.hierarchy_l1</span>, <span class="col">da.hierarchy_l2</span>
+<span class="kw">ORDER BY</span> revenue_usd <span class="kw">DESC</span>;</div>
+    </div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Pre-convert to a reporting currency (USD) in the fact table at load time. This avoids joining to FX rate tables in every report query — massive performance gain at scale.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-teal">SCD</span><span class="t-sm" style="font-weight:600">Slowly Changing Dimensions</span></div>
+    <div class="t-sm muted mb2">Track historical changes to account attributes — critical for point-in-time reporting.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>SCD Type 2 Implementation</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="schema-block"><span style="color:var(--accent-secondary)">dim_account</span>  <span style="color:var(--text-comment)">-- SCD Type 2</span>
+  account_sk    INT IDENTITY PRIMARY KEY
+  account_id    VARCHAR(20)      -- natural key
+  account_name  VARCHAR(100)
+  account_class VARCHAR(20)
+  valid_from    DATE NOT NULL
+  valid_to      DATE             -- NULL = current
+  is_current    BOOLEAN DEFAULT true
+  changed_by    VARCHAR(50)
+  changed_at    TIMESTAMPTZ</div>
+      <div class="sql-block teal"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Point-in-time account lookup</span>
+<span class="kw">SELECT</span> <span class="col">da.account_name</span>, <span class="col">da.account_class</span>
+<span class="kw">FROM</span> <span class="tbl">dim_account</span> da
+<span class="kw">WHERE</span>
+    <span class="col">da.account_id</span> = <span class="str">'GL-4001'</span>
+    <span class="kw">AND</span> <span class="str">'2023-06-15'</span>
+        <span class="kw">BETWEEN</span> <span class="col">da.valid_from</span>
+        <span class="kw">AND</span> <span class="fn">COALESCE</span>(<span class="col">da.valid_to</span>,
+            <span class="str">'9999-12-31'</span>);</div>
+      <p class="t-xs muted mt1">SCD Type 1: overwrite (no history). Type 2: new row per change (full history). Type 3: add columns for prev/current (limited history). Finance systems almost always use Type 2.</p>
+    </div>
+    <div id="quiz-9"><div class="t-sm mb1" style="margin-top:var(--sp1)">📝 A regulatory audit requires account classification as it was on 2022-03-31. Which SCD type supports this?</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-9',this,'wrong')">SCD Type 1 — overwrite</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-9',this,'correct')">SCD Type 2 — new row per change</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-9',this,'wrong')">SCD Type 3 — add column</button><div class="quiz-feedback" id="quiz-9-fb"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-blue">PARTITIONING</span><span class="t-sm" style="font-weight:600">Large Dataset Handling</span></div>
+    <div class="t-sm muted mb2">Tables with 100M+ rows require partitioning to remain performant.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Range Partitioning by Month</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- PostgreSQL declarative partitioning</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">transactions</span> (
+    txn_id        UUID,
+    account_id    UUID,
+    amount        NUMERIC(18,2),
+    txn_date      DATE <span class="kw">NOT NULL</span>,
+    status        VARCHAR(20),
+    currency_code CHAR(3)
+) <span class="kw">PARTITION BY RANGE</span> (<span class="col">txn_date</span>);
+
+<span class="cmt">-- Create monthly partitions</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">transactions_2024_01</span>
+    <span class="kw">PARTITION OF</span> <span class="tbl">transactions</span>
+    <span class="kw">FOR VALUES FROM</span> (<span class="str">'2024-01-01'</span>)
+    <span class="kw">TO</span> (<span class="str">'2024-02-01'</span>);
+
+<span class="kw">CREATE TABLE</span> <span class="tbl">transactions_2024_02</span>
+    <span class="kw">PARTITION OF</span> <span class="tbl">transactions</span>
+    <span class="kw">FOR VALUES FROM</span> (<span class="str">'2024-02-01'</span>)
+    <span class="kw">TO</span> (<span class="str">'2024-03-01'</span>);
+
+<span class="cmt">-- Query only touches relevant partitions</span>
+<span class="kw">EXPLAIN SELECT</span> * <span class="kw">FROM</span> <span class="tbl">transactions</span>
+<span class="kw">WHERE</span> <span class="col">txn_date</span> <span class="kw">BETWEEN</span>
+    <span class="str">'2024-01-01'</span> <span class="kw">AND</span> <span class="str">'2024-01-31'</span>;
+<span class="cmt">-- → Only scans transactions_2024_01</span></div>
+    </div>
+    <button type="button" class="expand-btn mt1" aria-expanded="false" onclick="toggleExpand(this)"><span>Bulk Load Best Practices</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- PostgreSQL: fast bulk load</span>
+<span class="kw">COPY</span> <span class="tbl">transactions</span> (
+    <span class="col">txn_id</span>, <span class="col">account_id</span>, <span class="col">amount</span>,
+    <span class="col">txn_date</span>, <span class="col">status</span>
+)
+<span class="kw">FROM</span> <span class="str">'/data/txns_2024_01.csv'</span>
+<span class="kw">WITH</span> (FORMAT csv, HEADER <span class="kw">true</span>,
+      DELIMITER <span class="str">','</span>,
+      NULL <span class="str">'\N'</span>);
+
+<span class="cmt">-- SQL Server: bulk insert with batch size</span>
+<span class="kw">BULK INSERT</span> <span class="tbl">transactions</span>
+<span class="kw">FROM</span> <span class="str">'D:\data\txns.csv'</span>
+<span class="kw">WITH</span> (
+    FIELDTERMINATOR = <span class="str">','</span>,
+    ROWTERMINATOR   = <span class="str">'\n'</span>,
+    BATCHSIZE       = <span class="num">100000</span>,
+    TABLOCK
+);
+
+<span class="cmt">-- Always ANALYZE after bulk load</span>
+<span class="kw">ANALYZE</span> <span class="tbl">transactions</span>;</div>
+    </div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Partition by the column you most commonly filter by — almost always <span class="hl">txn_date</span>. Archive partitions older than N years to cold storage (S3 / Azure Blob) and detach them.</div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: SQL DIALECTS
+═══════════════════════════════════════════════════ -->
+<section id="screen-dialects" class="screen" aria-label="SQL Dialects">
+  <div class="page-title">SQL Dialects</div>
+  <div class="page-subtitle">PostgreSQL · Oracle · SQL Server · Snowflake</div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-purple">DIALECTS</span><span class="t-sm" style="font-weight:600">Key Syntax Differences</span></div>
+    <div class="t-sm muted mb2">Financial environments run across different RDBMS. Know the critical differences.</div>
+    <div class="dialect-tabs" role="tablist">
+      <button type="button" class="dtab active" role="tab" onclick="switchDialect(this,'pg')" aria-selected="true">PostgreSQL</button>
+      <button type="button" class="dtab" role="tab" onclick="switchDialect(this,'ora')">Oracle</button>
+      <button type="button" class="dtab" role="tab" onclick="switchDialect(this,'mss')">SQL Server</button>
+      <button type="button" class="dtab" role="tab" onclick="switchDialect(this,'sf')">Snowflake</button>
+    </div>
+    <div id="dpg" class="dialect-panel active">
+      <div class="sql-block purple"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- PostgreSQL finance patterns</span>
+<span class="cmt">-- Date truncation</span>
+<span class="fn">DATE_TRUNC</span>(<span class="str">'month'</span>, <span class="col">txn_date</span>)
+
+<span class="cmt">-- Current timestamp</span>
+<span class="kw">CURRENT_TIMESTAMP</span>  <span class="cmt">-- or NOW()</span>
+
+<span class="cmt">-- String aggregation</span>
+<span class="fn">STRING_AGG</span>(<span class="col">account_code</span>, <span class="str">', '</span>
+    <span class="kw">ORDER BY</span> <span class="col">account_code</span>)
+
+<span class="cmt">-- Conditional nullif for safe division</span>
+<span class="fn">NULLIF</span>(<span class="col">denominator</span>, <span class="num">0</span>)
+
+<span class="cmt">-- JSON field access</span>
+<span class="col">new_values</span>->><span class="str">'amount'</span>
+
+<span class="cmt">-- Window: running total</span>
+<span class="fn">SUM</span>(<span class="col">amount</span>) <span class="kw">OVER</span> (
+    <span class="kw">PARTITION BY</span> <span class="col">account_id</span>
+    <span class="kw">ORDER BY</span> <span class="col">txn_date</span>
+    <span class="kw">ROWS UNBOUNDED PRECEDING</span>
+)
+
+<span class="cmt">-- Upsert</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">accounts</span> ... 
+<span class="kw">ON CONFLICT</span> (<span class="col">account_code</span>)
+<span class="kw">DO UPDATE SET</span> ...;</div>
+    </div>
+    <div id="dora" class="dialect-panel">
+      <div class="sql-block purple"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Oracle finance patterns</span>
+<span class="cmt">-- Date truncation</span>
+<span class="fn">TRUNC</span>(<span class="col">txn_date</span>, <span class="str">'MM'</span>)
+
+<span class="cmt">-- Current timestamp</span>
+<span class="kw">SYSDATE</span>   <span class="cmt">-- or SYSTIMESTAMP</span>
+
+<span class="cmt">-- String aggregation</span>
+<span class="fn">LISTAGG</span>(<span class="col">account_code</span>, <span class="str">', '</span>)
+    <span class="kw">WITHIN GROUP</span> (
+        <span class="kw">ORDER BY</span> <span class="col">account_code</span>)
+
+<span class="cmt">-- Safe division</span>
+<span class="fn">NULLIF</span>(<span class="col">denominator</span>, <span class="num">0</span>)  <span class="cmt">-- same</span>
+
+<span class="cmt">-- Hierarchical query (Oracle-specific)</span>
+<span class="kw">SELECT</span> <span class="col">account_name</span>,
+    <span class="fn">LEVEL</span>
+<span class="kw">FROM</span> <span class="tbl">accounts</span>
+<span class="kw">START WITH</span> <span class="col">parent_id</span> <span class="kw">IS NULL</span>
+<span class="kw">CONNECT BY PRIOR</span>
+    <span class="col">account_id</span> = <span class="col">parent_id</span>;
+
+<span class="cmt">-- Upsert (MERGE)</span>
+<span class="kw">MERGE INTO</span> <span class="tbl">accounts</span> t
+<span class="kw">USING</span> <span class="tbl">source</span> s <span class="kw">ON</span> (...)
+<span class="kw">WHEN MATCHED THEN UPDATE</span> ...
+<span class="kw">WHEN NOT MATCHED THEN INSERT</span> ...;</div>
+    </div>
+    <div id="dmss" class="dialect-panel">
+      <div class="sql-block purple"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- SQL Server finance patterns</span>
+<span class="cmt">-- Date truncation</span>
+<span class="fn">DATETRUNC</span>(<span class="kw">month</span>, <span class="col">txn_date</span>)
+<span class="cmt">-- or: DATEFROMPARTS(YEAR(d),MONTH(d),1)</span>
+
+<span class="cmt">-- Current timestamp</span>
+<span class="fn">GETDATE</span>()  <span class="cmt">-- or SYSDATETIME()</span>
+
+<span class="cmt">-- String aggregation</span>
+<span class="fn">STRING_AGG</span>(<span class="col">account_code</span>, <span class="str">', '</span>)
+    <span class="kw">WITHIN GROUP</span> (
+        <span class="kw">ORDER BY</span> <span class="col">account_code</span>)
+
+<span class="cmt">-- Top N rows</span>
+<span class="kw">SELECT TOP</span> <span class="num">10</span> * <span class="kw">FROM</span> <span class="tbl">transactions</span>
+<span class="kw">ORDER BY</span> <span class="col">amount</span> <span class="kw">DESC</span>;
+
+<span class="cmt">-- Error handling</span>
+<span class="kw">BEGIN TRY</span>
+    <span class="kw">BEGIN TRANSACTION</span>
+    <span class="cmt">-- your DML here</span>
+    <span class="kw">COMMIT</span>
+<span class="kw">END TRY</span>
+<span class="kw">BEGIN CATCH</span>
+    <span class="kw">ROLLBACK</span>
+    <span class="kw">THROW</span>
+<span class="kw">END CATCH</span>;</div>
+    </div>
+    <div id="dsf" class="dialect-panel">
+      <div class="sql-block purple"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Snowflake finance patterns</span>
+<span class="cmt">-- Date truncation</span>
+<span class="fn">DATE_TRUNC</span>(<span class="str">'month'</span>, <span class="col">txn_date</span>)
+
+<span class="cmt">-- Semi-structured JSON data</span>
+<span class="col">payload</span>:<span class="col">amount</span>::<span class="kw">FLOAT</span>
+
+<span class="cmt">-- Time travel (point-in-time query)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">transactions</span>
+    <span class="kw">AT</span> (TIMESTAMP =>
+        <span class="str">'2024-03-31 23:59:59'</span>);
+
+<span class="cmt">-- Clone table for testing</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">txn_test</span>
+    <span class="kw">CLONE</span> <span class="tbl">transactions</span>;
+
+<span class="cmt">-- Zero-copy cloning for audit</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">txn_snapshot_q1</span>
+    <span class="kw">CLONE</span> <span class="tbl">transactions</span>
+    <span class="kw">BEFORE</span> (STATEMENT =>
+        <span class="str">'statement-id-xyz'</span>);
+
+<span class="cmt">-- Secure view (column masking)</span>
+<span class="kw">CREATE SECURE VIEW</span> v_masked_txn <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    <span class="col">txn_id</span>,
+    <span class="fn">IFF</span>(<span class="fn">IS_ROLE_IN_SESSION</span>(<span class="str">'ANALYST'</span>),
+        <span class="col">amount</span>, <span class="kw">NULL</span>) <span class="kw">AS</span> amount
+<span class="kw">FROM</span> <span class="tbl">transactions</span>;</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-purple">COMPARISON</span><span class="t-sm" style="font-weight:600">Platform Selection Guide</span></div>
+    <div style="overflow-x:auto">
+      <table class="compare-table">
+        <tr><th>Feature</th><th>PostgreSQL</th><th>Oracle</th><th>SQL Server</th><th>Snowflake</th></tr>
+        <tr><td>Best for</td><td>OSS OLTP</td><td>Enterprise ERP</td><td>Microsoft stack</td><td>Cloud DW</td></tr>
+        <tr><td>UPSERT</td><td>ON CONFLICT</td><td>MERGE</td><td>MERGE</td><td>MERGE</td></tr>
+        <tr><td>JSON</td><td>JSONB ✅</td><td>JSON (12c+)</td><td>JSON (2016+)</td><td>VARIANT ✅</td></tr>
+        <tr><td>Partitioning</td><td>Declarative</td><td>Mature</td><td>Manual</td><td>Auto/Cluster</td></tr>
+        <tr><td>Time travel</td><td>❌</td><td>Flashback ✅</td><td>Temporal ✅</td><td>90 days ✅</td></tr>
+        <tr><td>Cost</td><td>Free</td><td>$$$$</td><td>$$$</td><td>Pay/query</td></tr>
+      </table>
+    </div>
+    <div id="quiz-10"><div class="t-sm mb1" style="margin-top:var(--sp2)">📝 Your firm uses Oracle ERP. The hierarchy query uses CONNECT BY PRIOR. Migrating to PostgreSQL — what replaces it?</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-10',this,'wrong')">HIERARCHICAL JOIN</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-10',this,'correct')">WITH RECURSIVE CTE</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-10',this,'wrong')">NESTED SELECT loop</button><div class="quiz-feedback" id="quiz-10-fb"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-purple">MULTI-SYSTEM</span><span class="t-sm" style="font-weight:600">Cross-System Integration</span></div>
+    <div class="t-sm muted mb2">Finance environments span ERP, treasury, trading, and banking platforms. Data must flow between them reliably.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Integration Patterns</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="checklist">
+        <div class="check-item"><span class="check-icon" style="color:var(--accent-primary)">①</span><div class="t-xs muted"><strong style="color:var(--text-primary)">Database Links (Oracle)</strong> — <span class="hl">SELECT * FROM table@remote_db</span>. Simple but creates tight coupling and latency issues.</div></div>
+        <div class="check-item"><span class="check-icon" style="color:var(--accent-primary)">②</span><div class="t-xs muted"><strong style="color:var(--text-primary)">Linked Servers (SQL Server)</strong> — <span class="hl">OPENQUERY(linked_srv, 'SELECT...')</span>. Use sparingly; prefer ETL pipelines for bulk data.</div></div>
+        <div class="check-item"><span class="check-icon" style="color:var(--accent-primary)">③</span><div class="t-xs muted"><strong style="color:var(--text-primary)">Staging Tables</strong> — Extract to staging → validate → transform → load. Each step is atomic and auditable.</div></div>
+        <div class="check-item"><span class="check-icon" style="color:var(--accent-primary)">④</span><div class="t-xs muted"><strong style="color:var(--text-primary)">Foreign Data Wrappers (PostgreSQL)</strong> — Query remote PostgreSQL, Oracle, MySQL or flat files via <span class="hl">CREATE FOREIGN TABLE</span>.</div></div>
+        <div class="check-item"><span class="check-icon" style="color:var(--accent-primary)">⑤</span><div class="t-xs muted"><strong style="color:var(--text-primary)">Event Streams (Kafka + CDC)</strong> — Change Data Capture captures every row change and streams it. Best for real-time reconciliation between systems.</div></div>
+      </div>
+    </div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Always use staging tables in multi-system integration. Never write directly from system A to system B. Staging lets you validate, log errors, and replay failures without data corruption.</div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: ETL & ERROR HANDLING
+═══════════════════════════════════════════════════ -->
+<section id="screen-etl" class="screen" aria-label="ETL and Data Pipelines">
+  <div class="page-title">ETL & Data Pipelines</div>
+  <div class="page-subtitle">MERGE, UPSERT, idempotency & error handling</div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-warn">MERGE / UPSERT</span><span class="t-sm" style="font-weight:600">Idempotent Data Loads</span></div>
+    <div class="t-sm muted mb2">Financial ETL jobs must be re-runnable without creating duplicates or data corruption.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>MERGE Statement (SQL Standard)</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block warn"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Idempotent daily balance load</span>
+<span class="kw">MERGE INTO</span> <span class="tbl">account_balances</span> t
+<span class="kw">USING</span> (
+    <span class="kw">SELECT</span>
+        <span class="col">account_id</span>,
+        <span class="fn">SUM</span>(<span class="col">debit_amount</span>
+            - <span class="col">credit_amount</span>) <span class="kw">AS</span> balance,
+        <span class="fn">MAX</span>(<span class="col">entry_date</span>)    <span class="kw">AS</span> as_of_date
+    <span class="kw">FROM</span> <span class="tbl">journal_lines</span> jl
+    <span class="kw">JOIN</span> <span class="tbl">journal_entries</span> je
+        <span class="kw">ON</span> <span class="col">jl.entry_id</span> = <span class="col">je.id</span>
+    <span class="kw">WHERE</span>
+        <span class="col">je.status</span> = <span class="str">'POSTED'</span>
+        <span class="kw">AND</span> <span class="col">je.entry_date</span>
+            = <span class="kw">CURRENT_DATE</span> - <span class="num">1</span>
+    <span class="kw">GROUP BY</span> <span class="col">account_id</span>
+) s <span class="kw">ON</span> (
+    <span class="col">t.account_id</span> = <span class="col">s.account_id</span>
+    <span class="kw">AND</span> <span class="col">t.balance_date</span>
+        = <span class="col">s.as_of_date</span>
+)
+<span class="kw">WHEN MATCHED THEN</span>
+    <span class="kw">UPDATE SET</span>
+        <span class="col">t.balance</span>    = <span class="col">s.balance</span>,
+        <span class="col">t.updated_at</span> = <span class="kw">CURRENT_TIMESTAMP</span>
+<span class="kw">WHEN NOT MATCHED THEN</span>
+    <span class="kw">INSERT</span> (<span class="col">account_id</span>, <span class="col">balance_date</span>,
+             <span class="col">balance</span>, <span class="col">created_at</span>)
+    <span class="kw">VALUES</span> (<span class="col">s.account_id</span>, <span class="col">s.as_of_date</span>,
+             <span class="col">s.balance</span>,
+             <span class="kw">CURRENT_TIMESTAMP</span>);</div>
+    </div>
+    <button type="button" class="expand-btn mt1" aria-expanded="false" onclick="toggleExpand(this)"><span>PostgreSQL ON CONFLICT (UPSERT)</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block warn"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- PostgreSQL idempotent upsert</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">account_balances</span>
+    (<span class="col">account_id</span>, <span class="col">balance_date</span>,
+     <span class="col">balance</span>, <span class="col">created_at</span>)
+<span class="kw">SELECT</span>
+    <span class="col">account_id</span>,
+    <span class="kw">CURRENT_DATE</span> - <span class="num">1</span>,
+    <span class="fn">SUM</span>(<span class="col">debit_amount</span> - <span class="col">credit_amount</span>),
+    <span class="kw">NOW</span>()
+<span class="kw">FROM</span> <span class="tbl">journal_lines</span> jl
+<span class="kw">JOIN</span> <span class="tbl">journal_entries</span> je
+    <span class="kw">ON</span> <span class="col">jl.entry_id</span> = <span class="col">je.id</span>
+<span class="kw">WHERE</span> <span class="col">je.status</span> = <span class="str">'POSTED'</span>
+<span class="kw">GROUP BY</span> <span class="col">account_id</span>
+<span class="kw">ON CONFLICT</span> (<span class="col">account_id</span>, <span class="col">balance_date</span>)
+<span class="kw">DO UPDATE SET</span>
+    <span class="col">balance</span>    = <span class="fn">EXCLUDED</span>.<span class="col">balance</span>,
+    <span class="col">updated_at</span> = <span class="kw">NOW</span>();</div>
+    </div>
+    <div id="quiz-11"><div class="t-sm mb1" style="margin-top:var(--sp1)">📝 A daily ETL job re-runs due to a failure. To avoid duplicate rows, you should:</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-11',this,'wrong')">DELETE existing rows first, then INSERT</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-11',this,'correct')">Use MERGE or INSERT ... ON CONFLICT DO UPDATE</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-11',this,'wrong')">Ignore and INSERT again</button><div class="quiz-feedback" id="quiz-11-fb"></div></div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Design every ETL job to be idempotent — running it twice produces the same result as running it once. Use MERGE or UPSERT patterns. Never DELETE+INSERT unless wrapped in a transaction with a record count check.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-danger">ERROR HANDLING</span><span class="t-sm" style="font-weight:600">TRY/CATCH & Deadlock Recovery</span></div>
+    <div class="t-sm muted mb2">Financial transactions must handle failures gracefully — partial writes are worse than no writes.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>SQL Server TRY/CATCH Pattern</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="kw">CREATE PROCEDURE</span>
+    post_journal_entry
+    @entry_id <span class="kw">UNIQUEIDENTIFIER</span>
+<span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">SET</span> NOCOUNT <span class="kw">ON</span>;
+    <span class="kw">BEGIN TRY</span>
+        <span class="kw">BEGIN TRANSACTION</span>;
+
+        <span class="cmt">-- Validate trial balance</span>
+        <span class="kw">IF</span> (
+            <span class="kw">SELECT</span> <span class="fn">ABS</span>(<span class="fn">SUM</span>(
+                <span class="col">debit_amount</span>
+                - <span class="col">credit_amount</span>))
+            <span class="kw">FROM</span> <span class="tbl">journal_lines</span>
+            <span class="kw">WHERE</span> <span class="col">entry_id</span> = @entry_id
+        ) >= <span class="num">0.01</span>
+        <span class="kw">BEGIN</span>
+            <span class="kw">THROW</span> <span class="num">50001</span>,
+                <span class="str">'Trial balance not balanced'</span>,
+                <span class="num">1</span>;
+        <span class="kw">END</span>
+
+        <span class="kw">UPDATE</span> <span class="tbl">journal_entries</span>
+        <span class="kw">SET</span>
+            <span class="col">status</span>    = <span class="str">'POSTED'</span>,
+            <span class="col">posted_at</span> = <span class="fn">GETDATE</span>()
+        <span class="kw">WHERE</span> <span class="col">entry_id</span> = @entry_id;
+
+        <span class="kw">COMMIT TRANSACTION</span>;
+
+    <span class="kw">END TRY</span>
+    <span class="kw">BEGIN CATCH</span>
+        <span class="kw">IF</span> <span class="fn">XACT_STATE</span>() <> <span class="num">0</span>
+            <span class="kw">ROLLBACK TRANSACTION</span>;
+
+        <span class="kw">INSERT INTO</span> <span class="tbl">error_log</span>
+            (<span class="col">error_number</span>, <span class="col">error_message</span>,
+             <span class="col">entry_id</span>, <span class="col">logged_at</span>)
+        <span class="kw">VALUES</span> (
+            <span class="fn">ERROR_NUMBER</span>(),
+            <span class="fn">ERROR_MESSAGE</span>(),
+            @entry_id,
+            <span class="fn">GETDATE</span>()
+        );
+        <span class="kw">THROW</span>; <span class="cmt">-- re-raise to caller</span>
+    <span class="kw">END CATCH</span>;
+<span class="kw">END</span>;</div>
+    </div>
+    <button type="button" class="expand-btn mt1" aria-expanded="false" onclick="toggleExpand(this)"><span>PostgreSQL Exception Handling</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="kw">DO</span> $$
+<span class="kw">DECLARE</span>
+    v_balance <span class="kw">NUMERIC</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">BEGIN</span>
+        <span class="cmt">-- Attempt the transfer</span>
+        <span class="kw">UPDATE</span> <span class="tbl">accounts</span>
+        <span class="kw">SET</span> <span class="col">balance</span> = <span class="col">balance</span> - <span class="num">1000</span>
+        <span class="kw">WHERE</span> <span class="col">id</span> = <span class="str">'ACC-001'</span>
+          <span class="kw">RETURNING</span> <span class="col">balance</span>
+          <span class="kw">INTO</span> v_balance;
+
+        <span class="kw">IF</span> v_balance < <span class="num">0</span> <span class="kw">THEN</span>
+            <span class="kw">RAISE EXCEPTION</span>
+                <span class="str">'Insufficient funds: %'</span>,
+                v_balance;
+        <span class="kw">END IF</span>;
+
+    <span class="kw">EXCEPTION</span>
+        <span class="kw">WHEN</span> unique_violation <span class="kw">THEN</span>
+            <span class="kw">RAISE NOTICE</span>
+                <span class="str">'Duplicate transaction'</span>;
+        <span class="kw">WHEN</span> others <span class="kw">THEN</span>
+            <span class="kw">RAISE LOG</span>
+                <span class="str">'Transfer failed: %'</span>,
+                <span class="fn">SQLERRM</span>;
+            <span class="kw">RAISE</span>;
+    <span class="kw">END</span>;
+<span class="kw">END</span>; $$;</div>
+    </div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Always log errors to an error table before re-raising. Check <span class="hl">XACT_STATE()</span> in SQL Server before rolling back — the transaction may already be uncommittable. Never swallow exceptions silently in financial code.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-warn">STAGING</span><span class="t-sm" style="font-weight:600">ETL Pipeline Design</span></div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>3-Layer Staging Architecture</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="schema-block"><span style="color:var(--accent-warn)">Layer 1 — Raw / Landing</span>
+  stg_raw_transactions
+    raw_id       BIGINT IDENTITY
+    source_file  VARCHAR(255)
+    load_id      UUID
+    raw_data     VARCHAR(MAX)  -- unparsed
+    loaded_at    TIMESTAMPTZ
+    status       VARCHAR(20) DEFAULT 'NEW'
+
+<span style="color:var(--accent-warn)">Layer 2 — Validated / Cleansed</span>
+  stg_clean_transactions
+    clean_id     BIGINT IDENTITY
+    raw_id       BIGINT REFERENCES stg_raw
+    account_id   UUID
+    amount       NUMERIC(18,2)
+    txn_date     DATE
+    currency     CHAR(3)
+    errors       TEXT[]        -- validation errors
+    status       VARCHAR(20)   -- VALID / INVALID
+
+<span style="color:var(--accent-warn)">Layer 3 — Target (Production)</span>
+  transactions (final table — idempotent MERGE)</div>
+      <div class="sql-block warn"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Validation step: flag bad rows</span>
+<span class="kw">UPDATE</span> <span class="tbl">stg_clean_transactions</span>
+<span class="kw">SET</span>
+    <span class="col">errors</span> = <span class="fn">ARRAY_APPEND</span>(
+        <span class="fn">COALESCE</span>(<span class="col">errors</span>, <span class="str">'{}'</span>),
+        <span class="str">'amount_negative'</span>),
+    <span class="col">status</span> = <span class="str">'INVALID'</span>
+<span class="kw">WHERE</span>
+    <span class="col">amount</span> < <span class="num">0</span>
+    <span class="kw">AND</span> <span class="col">status</span> = <span class="str">'NEW'</span>;
+
+<span class="cmt">-- Load only valid rows to production</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">transactions</span>
+<span class="kw">SELECT</span> <span class="col">account_id</span>, <span class="col">amount</span>,
+    <span class="col">txn_date</span>, <span class="col">currency</span>
+<span class="kw">FROM</span> <span class="tbl">stg_clean_transactions</span>
+<span class="kw">WHERE</span> <span class="col">status</span> = <span class="str">'VALID'</span>;</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: REGULATORY QUERIES
+═══════════════════════════════════════════════════ -->
+<section id="screen-regulatory" class="screen" aria-label="Regulatory Queries">
+  <div class="page-title">Regulatory Queries</div>
+  <div class="page-subtitle">SOX · IFRS 9 · Basel III · AML patterns</div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-danger">SOX</span><span class="t-sm" style="font-weight:600">Sarbanes-Oxley Compliance</span></div>
+    <div class="t-sm muted mb2">SOX requires documented controls over financial data — auditable change tracking, segregation of duties, and period integrity.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Segregation of Duties Check</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Flag entries created & approved by same user</span>
+<span class="kw">SELECT</span>
+    <span class="col">je.entry_id</span>,
+    <span class="col">je.reference_no</span>,
+    <span class="col">je.amount</span>,
+    <span class="col">u1.username</span>  <span class="kw">AS</span> created_by,
+    <span class="col">u2.username</span>  <span class="kw">AS</span> approved_by,
+    <span class="col">je.entry_date</span>
+<span class="kw">FROM</span> <span class="tbl">journal_entries</span> je
+<span class="kw">JOIN</span> <span class="tbl">users</span> u1
+    <span class="kw">ON</span> <span class="col">je.created_by</span> = <span class="col">u1.id</span>
+<span class="kw">JOIN</span> <span class="tbl">users</span> u2
+    <span class="kw">ON</span> <span class="col">je.approved_by</span> = <span class="col">u2.id</span>
+<span class="kw">WHERE</span>
+    <span class="col">je.created_by</span> = <span class="col">je.approved_by</span>
+    <span class="kw">AND</span> <span class="col">je.status</span> = <span class="str">'POSTED'</span>
+    <span class="kw">AND</span> <span class="col">je.entry_date</span> >=
+        <span class="kw">CURRENT_DATE</span> - <span class="num">90</span>
+<span class="kw">ORDER BY</span> <span class="col">je.amount</span> <span class="kw">DESC</span>;</div>
+    </div>
+    <button type="button" class="expand-btn mt1" aria-expanded="false" onclick="toggleExpand(this)"><span>After-Hours Entry Detection</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Flag high-value entries outside business hours</span>
+<span class="kw">SELECT</span>
+    <span class="col">je.entry_id</span>,
+    <span class="col">je.reference_no</span>,
+    <span class="col">je.amount</span>,
+    <span class="col">u.username</span>,
+    <span class="col">je.created_at</span>,
+    <span class="fn">EXTRACT</span>(<span class="kw">HOUR FROM</span> <span class="col">je.created_at</span>)
+        <span class="kw">AS</span> created_hour
+<span class="kw">FROM</span> <span class="tbl">journal_entries</span> je
+<span class="kw">JOIN</span> <span class="tbl">users</span> u <span class="kw">ON</span> <span class="col">je.created_by</span> = <span class="col">u.id</span>
+<span class="kw">WHERE</span>
+    <span class="col">je.amount</span> > <span class="num">100000</span>
+    <span class="kw">AND</span> (
+        <span class="fn">EXTRACT</span>(<span class="kw">HOUR FROM</span>
+            <span class="col">je.created_at</span>) < <span class="num">8</span>
+        <span class="kw">OR</span>
+        <span class="fn">EXTRACT</span>(<span class="kw">HOUR FROM</span>
+            <span class="col">je.created_at</span>) > <span class="num">20</span>
+        <span class="kw">OR</span>
+        <span class="fn">EXTRACT</span>(<span class="kw">DOW FROM</span>
+            <span class="col">je.created_at</span>) <span class="kw">IN</span> (<span class="num">0</span>, <span class="num">6</span>)
+    )
+<span class="kw">ORDER BY</span> <span class="col">je.amount</span> <span class="kw">DESC</span>;</div>
+    </div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">SOX requires that every manual journal entry above a materiality threshold be reviewed. These queries power the automated exception reports auditors rely on.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-orange">IFRS 9</span><span class="t-sm" style="font-weight:600">Expected Credit Loss (ECL)</span></div>
+    <div class="t-sm muted mb2">IFRS 9 requires forward-looking credit loss provisioning across three stages based on credit deterioration.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Loan Staging Query (3-Stage Model)</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- IFRS 9 loan stage classification</span>
+<span class="kw">SELECT</span>
+    <span class="col">l.loan_id</span>,
+    <span class="col">l.borrower_name</span>,
+    <span class="col">l.outstanding_balance</span>,
+    <span class="col">l.days_past_due</span>,
+    <span class="col">l.credit_rating</span>,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> <span class="col">l.days_past_due</span> = <span class="num">0</span>
+          <span class="kw">AND</span> <span class="col">l.credit_rating</span>
+              <span class="kw">NOT IN</span> (<span class="str">'CCC'</span>,<span class="str">'CC'</span>,<span class="str">'C'</span>)
+        <span class="kw">THEN</span> <span class="str">'Stage 1'</span>
+        <span class="kw">WHEN</span> (<span class="col">l.days_past_due</span>
+              <span class="kw">BETWEEN</span> <span class="num">1</span> <span class="kw">AND</span> <span class="num">89</span>)
+          <span class="kw">OR</span> <span class="col">l.credit_rating</span>
+              <span class="kw">IN</span> (<span class="str">'CCC'</span>,<span class="str">'CC'</span>)
+          <span class="kw">OR</span> <span class="col">l.significant_increase_flag</span>
+        <span class="kw">THEN</span> <span class="str">'Stage 2'</span>
+        <span class="kw">ELSE</span> <span class="str">'Stage 3'</span>
+    <span class="kw">END</span>                  <span class="kw">AS</span> ifrs9_stage,
+    <span class="col">l.outstanding_balance</span>
+        * <span class="kw">CASE</span>
+            <span class="kw">WHEN</span> <span class="col">l.days_past_due</span> = <span class="num">0</span>
+            <span class="kw">THEN</span> <span class="col">l.pd_12m</span>
+            <span class="kw">WHEN</span> <span class="col">l.days_past_due</span> < <span class="num">90</span>
+            <span class="kw">THEN</span> <span class="col">l.pd_lifetime</span>
+            <span class="kw">ELSE</span> <span class="num">1.0</span>
+          <span class="kw">END</span>
+        * <span class="col">l.lgd</span>
+        * <span class="col">l.ead_factor</span>  <span class="kw">AS</span> ecl_provision
+<span class="kw">FROM</span> <span class="tbl">loan_portfolio</span> l
+<span class="kw">WHERE</span> <span class="col">l.status</span> = <span class="str">'ACTIVE'</span>
+<span class="kw">ORDER BY</span> ecl_provision <span class="kw">DESC</span>;</div>
+    </div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">ECL = PD × LGD × EAD. Stage 1: 12-month PD. Stage 2 & 3: lifetime PD. The staging logic is encoded directly in SQL CASE statements and driven by DPD, rating migration, and watchlist flags.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-orange">BASEL III</span><span class="t-sm" style="font-weight:600">Capital Adequacy Queries</span></div>
+    <div class="t-sm muted mb2">Basel III requires banks to maintain capital ratios against risk-weighted assets.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Risk-Weighted Assets Calculation</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Simplified Basel III RWA computation</span>
+<span class="kw">SELECT</span>
+    <span class="col">e.exposure_class</span>,
+    <span class="col">e.counterparty_rating</span>,
+    <span class="fn">SUM</span>(<span class="col">e.exposure_amount</span>)  <span class="kw">AS</span> ead,
+    <span class="fn">AVG</span>(<span class="col">rw.risk_weight</span>)     <span class="kw">AS</span> avg_rw,
+    <span class="fn">SUM</span>(
+        <span class="col">e.exposure_amount</span>
+        * <span class="col">rw.risk_weight</span>
+    )                        <span class="kw">AS</span> rwa,
+    <span class="fn">SUM</span>(
+        <span class="col">e.exposure_amount</span>
+        * <span class="col">rw.risk_weight</span>
+    ) * <span class="num">0.08</span>               <span class="kw">AS</span> min_capital
+<span class="kw">FROM</span> <span class="tbl">exposures</span> e
+<span class="kw">JOIN</span> <span class="tbl">risk_weights</span> rw
+    <span class="kw">ON</span> <span class="col">e.exposure_class</span>
+        = <span class="col">rw.exposure_class</span>
+   <span class="kw">AND</span> <span class="col">e.counterparty_rating</span>
+        = <span class="col">rw.rating_bucket</span>
+<span class="kw">WHERE</span> <span class="col">e.as_of_date</span> = <span class="kw">CURRENT_DATE</span>
+<span class="kw">GROUP BY</span>
+    <span class="col">e.exposure_class</span>,
+    <span class="col">e.counterparty_rating</span>
+<span class="kw">ORDER BY</span> rwa <span class="kw">DESC</span>;</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-danger">AML</span><span class="t-sm" style="font-weight:600">Anti-Money Laundering Patterns</span></div>
+    <div class="t-sm muted mb2">Detect structuring, unusual velocity, and round-number patterns that trigger regulatory reporting.</div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>Structuring Detection (Smurfing)</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="sql-block"><button type="button" class="copy-btn" onclick="copyCode(this)">copy</button><span class="cmt">-- Flag accounts with many sub-threshold txns</span>
+<span class="cmt">-- that sum above reporting threshold ($10k)</span>
+<span class="kw">WITH</span> <span class="tbl">daily_sums</span> <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        <span class="col">account_id</span>,
+        <span class="fn">DATE</span>(<span class="col">txn_date</span>) <span class="kw">AS</span> day,
+        <span class="fn">COUNT</span>(*)          <span class="kw">AS</span> txn_count,
+        <span class="fn">SUM</span>(<span class="col">amount</span>)       <span class="kw">AS</span> daily_total,
+        <span class="fn">MAX</span>(<span class="col">amount</span>)       <span class="kw">AS</span> max_single
+    <span class="kw">FROM</span> <span class="tbl">transactions</span>
+    <span class="kw">WHERE</span>
+        <span class="col">status</span> = <span class="str">'SETTLED'</span>
+        <span class="kw">AND</span> <span class="col">amount</span> < <span class="num">10000</span>
+    <span class="kw">GROUP BY</span> <span class="col">account_id</span>,
+        <span class="fn">DATE</span>(<span class="col">txn_date</span>)
+)
+<span class="kw">SELECT</span>
+    <span class="col">ds.account_id</span>,
+    <span class="col">a.account_name</span>,
+    <span class="col">ds.day</span>,
+    <span class="col">ds.txn_count</span>,
+    <span class="col">ds.daily_total</span>,
+    <span class="col">ds.max_single</span>,
+    <span class="str">'STRUCTURING_RISK'</span> <span class="kw">AS</span> alert_type
+<span class="kw">FROM</span> <span class="tbl">daily_sums</span> ds
+<span class="kw">JOIN</span> <span class="tbl">accounts</span> a
+    <span class="kw">ON</span> <span class="col">ds.account_id</span> = <span class="col">a.id</span>
+<span class="kw">WHERE</span>
+    <span class="col">ds.daily_total</span> >= <span class="num">10000</span>
+    <span class="kw">AND</span> <span class="col">ds.txn_count</span> >= <span class="num">3</span>
+    <span class="kw">AND</span> <span class="col">ds.max_single</span> < <span class="num">10000</span>
+<span class="kw">ORDER BY</span> <span class="col">ds.daily_total</span> <span class="kw">DESC</span>;</div>
+    </div>
+    <div id="quiz-12"><div class="t-sm mb1" style="margin-top:var(--sp1)">📝 AML structuring involves accounts making multiple transactions below the reporting threshold that sum above it. Which SQL pattern best detects this?</div><button type="button" class="quiz-option" onclick="checkQuiz('quiz-12',this,'wrong')">Simple WHERE amount > 10000</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-12',this,'correct')">GROUP BY day, HAVING SUM < threshold each but COUNT >= 3 and total >= threshold</button><button type="button" class="quiz-option" onclick="checkQuiz('quiz-12',this,'wrong')">UNION of all transactions > 5000</button><div class="quiz-feedback" id="quiz-12-fb"></div></div>
+    <div class="takeaway"><div class="takeaway-title">⚡ Key Takeaway</div><div class="t-sm muted">Regulatory detection queries are almost always aggregation + HAVING + window functions. The patterns are about behavior over time — not single transactions. Schedule them as nightly batch jobs feeding an alerts table.</div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: PRACTICE LAB
+═══════════════════════════════════════════════════ -->
+<section id="screen-lab" class="screen" aria-label="Practice Lab">
+  <div class="page-title">Practice Lab</div>
+  <div class="page-subtitle">12 scenario-based financial challenges</div>
+
+  <div class="card">
+    <div class="card-header"><span class="badge badge-blue">SCHEMA</span><span class="t-sm" style="font-weight:600">Lab Database Tables</span></div>
+    <button type="button" class="expand-btn" aria-expanded="false" onclick="toggleExpand(this)"><span>View Full Schema</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="expand-content">
+      <div class="schema-block" style="font-size:var(--size-xs)"><span style="color:var(--accent-secondary)">accounts</span>
+  account_id | account_code | name | type | currency | balance | is_active
+
+<span style="color:var(--accent-secondary)">transactions</span>
+  txn_id | account_id | amount | txn_type | txn_date | status | reference | counterparty_id
+
+<span style="color:var(--accent-secondary)">journal_entries</span>
+  entry_id | ref_no | entry_date | status | created_by | approved_by | period_id
+
+<span style="color:var(--accent-secondary)">journal_lines</span>
+  line_id | entry_id | account_id | debit | credit | currency | memo
+
+<span style="color:var(--accent-secondary)">counterparties</span>
+  cp_id | cp_name | cp_type | country | credit_limit | rating
+
+<span style="color:var(--accent-secondary)">periods</span>
+  period_id | year | month | label | is_closed | closed_at | closed_by
+
+<span style="color:var(--accent-secondary)">loan_portfolio</span>
+  loan_id | borrower_id | outstanding_balance | days_past_due | credit_rating | status | pd_12m | lgd
+
+<span style="color:var(--accent-secondary)">fx_rates</span>
+  rate_id | from_currency | to_currency | rate_date | rate</div>
+    </div>
+  </div>
+
+  <!-- DIFFICULTY FILTER -->
+  <div class="flex-between mb2">
+    <div class="t-sm" style="font-weight:600">Challenges</div>
+    <div class="dialect-tabs" style="margin-bottom:0">
+      <button type="button" class="dtab active" onclick="filterLab(this,'all')">All</button>
+      <button type="button" class="dtab" onclick="filterLab(this,'beginner')">Beginner</button>
+      <button type="button" class="dtab" onclick="filterLab(this,'intermediate')">Mid</button>
+      <button type="button" class="dtab" onclick="filterLab(this,'advanced')">Advanced</button>
+    </div>
+  </div>
+
+  <div class="card lab-card" data-level="beginner" id="lab-1">
+    <div class="card-header"><span class="badge badge-warn">LAB 1</span><span class="badge badge-success">BEGINNER</span></div>
+    <div class="t-md mb1">Top 5 Counterparties by Volume</div>
+    <div class="t-sm muted mb2">Find top 5 counterparties by total transaction amount in Q3 2024. SETTLED transactions only. Show: name, count, total.</div>
+    <textarea placeholder="-- Write your SQL here..." id="lab-1-input" aria-label="SQL input challenge 1"></textarea>
+    <div style="display:flex;gap:var(--sp1);margin-top:var(--sp1);flex-wrap:wrap">
+      <button class="btn btn-teal btn-sm" onclick="toggleAnswer('lab-1')">Reveal Answer</button>
+      <button class="btn btn-ghost btn-sm" onclick="simResult('lab-1')">Simulate Result</button>
+    </div>
+    <div class="answer-reveal" id="lab-1-answer"><span class="kw">SELECT</span>
+    <span class="col">c.cp_name</span>,
+    <span class="fn">COUNT</span>(<span class="col">t.txn_id</span>) <span class="kw">AS</span> txn_count,
+    <span class="fn">SUM</span>(<span class="col">t.amount</span>)   <span class="kw">AS</span> total_volume
+<span class="kw">FROM</span> <span class="tbl">transactions</span> t
+<span class="kw">JOIN</span> <span class="tbl">counterparties</span> c
+    <span class="kw">ON</span> <span class="col">t.counterparty_id</span> = <span class="col">c.cp_id</span>
+<span class="kw">WHERE</span> <span class="col">t.status</span> = <span class="str">'SETTLED'</span>
+  <span class="kw">AND</span> <span class="col">t.txn_date</span> <span class="kw">BETWEEN</span>
+      <span class="str">'2024-07-01'</span> <span class="kw">AND</span> <span class="str">'2024-09-30'</span>
+<span class="kw">GROUP BY</span> <span class="col">c.cp_id</span>, <span class="col">c.cp_name</span>
+<span class="kw">ORDER BY</span> total_volume <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">5</span>;</div>
+    <div id="lab-1-result" style="display:none;margin-top:var(--sp1)"><div class="result-sim"><div class="result-header"><div class="result-dot"></div><span>5 rows returned</span></div><table class="result-table"><tr><th>cp_name</th><th>txn_count</th><th>total_volume</th></tr><tr><td>Goldman Corp</td><td>2,341</td><td>48,721,500.00</td></tr><tr><td>Morgan Holdings</td><td>1,892</td><td>31,440,200.00</td></tr><tr><td>Barclays UK</td><td>3,012</td><td>28,993,750.00</td></tr><tr><td>Alpine Invest.</td><td>892</td><td>19,204,000.00</td></tr><tr><td>Pacific Trust</td><td>1,205</td><td>15,879,300.00</td></tr></table></div></div>
+  </div>
+
+  <div class="card lab-card" data-level="beginner" id="lab-2">
+    <div class="card-header"><span class="badge badge-warn">LAB 2</span><span class="badge badge-success">BEGINNER</span></div>
+    <div class="t-md mb1">Trial Balance Validation</div>
+    <div class="t-sm muted mb2">Write a query returning total debits, total credits, difference, and PASS/FAIL for period_id = 202401. Tolerance: &lt; $0.01.</div>
+    <textarea placeholder="-- Write your SQL here..." id="lab-2-input" aria-label="SQL input challenge 2"></textarea>
+    <div style="display:flex;gap:var(--sp1);margin-top:var(--sp1);flex-wrap:wrap">
+      <button class="btn btn-teal btn-sm" onclick="toggleAnswer('lab-2')">Reveal Answer</button>
+      <button class="btn btn-ghost btn-sm" onclick="simResult('lab-2')">Simulate Result</button>
+    </div>
+    <div class="answer-reveal" id="lab-2-answer"><span class="kw">SELECT</span>
+    <span class="fn">SUM</span>(<span class="col">jl.debit</span>)   <span class="kw">AS</span> total_debits,
+    <span class="fn">SUM</span>(<span class="col">jl.credit</span>)  <span class="kw">AS</span> total_credits,
+    <span class="fn">ABS</span>(<span class="fn">SUM</span>(<span class="col">jl.debit</span>)
+        - <span class="fn">SUM</span>(<span class="col">jl.credit</span>)) <span class="kw">AS</span> difference,
+    <span class="kw">CASE WHEN</span>
+        <span class="fn">ABS</span>(<span class="fn">SUM</span>(<span class="col">jl.debit</span>)
+            - <span class="fn">SUM</span>(<span class="col">jl.credit</span>)) < <span class="num">0.01</span>
+    <span class="kw">THEN</span> <span class="str">'PASS'</span>
+    <span class="kw">ELSE</span> <span class="str">'FAIL'</span>
+    <span class="kw">END</span>           <span class="kw">AS</span> balance_status
+<span class="kw">FROM</span> <span class="tbl">journal_lines</span> jl
+<span class="kw">JOIN</span> <span class="tbl">journal_entries</span> je
+    <span class="kw">ON</span> <span class="col">jl.entry_id</span> = <span class="col">je.entry_id</span>
+<span class="kw">WHERE</span> <span class="col">je.period_id</span> = <span class="num">202401</span>
+  <span class="kw">AND</span> <span class="col">je.status</span> = <span class="str">'POSTED'</span>;</div>
+    <div id="lab-2-result" style="display:none;margin-top:var(--sp1)"><div class="result-sim"><div class="result-header"><div class="result-dot"></div><span>1 row</span></div><table class="result-table"><tr><th>total_debits</th><th>total_credits</th><th>difference</th><th>balance_status</th></tr><tr><td>124,891,450.00</td><td>124,891,450.00</td><td>0.00</td><td style="color:var(--accent-success);font-weight:600">PASS</td></tr></table></div></div>
+  </div>
+
+  <div class="card lab-card" data-level="intermediate" id="lab-3">
+    <div class="card-header"><span class="badge badge-warn">LAB 3</span><span class="badge badge-blue">INTERMEDIATE</span></div>
+    <div class="t-md mb1">Counterparties Over Credit Limit</div>
+    <div class="t-sm muted mb2">Find counterparties whose total active transaction exposure exceeds their credit_limit. Show: name, credit_limit, exposure, excess. Sort by excess desc.</div>
+    <textarea placeholder="-- Write your SQL here..." id="lab-3-input" aria-label="SQL input challenge 3"></textarea>
+    <div style="display:flex;gap:var(--sp1);margin-top:var(--sp1);flex-wrap:wrap">
+      <button class="btn btn-teal btn-sm" onclick="toggleAnswer('lab-3')">Reveal Answer</button>
+      <button class="btn btn-ghost btn-sm" onclick="simResult('lab-3')">Simulate Result</button>
+    </div>
+    <div class="answer-reveal" id="lab-3-answer"><span class="kw">SELECT</span>
+    <span class="col">c.cp_name</span>,
+    <span class="col">c.credit_limit</span>,
+    <span class="fn">SUM</span>(<span class="col">t.amount</span>)          <span class="kw">AS</span> exposure,
+    <span class="fn">SUM</span>(<span class="col">t.amount</span>)
+        - <span class="col">c.credit_limit</span>  <span class="kw">AS</span> excess
+<span class="kw">FROM</span> <span class="tbl">transactions</span> t
+<span class="kw">JOIN</span> <span class="tbl">counterparties</span> c
+    <span class="kw">ON</span> <span class="col">t.counterparty_id</span> = <span class="col">c.cp_id</span>
+<span class="kw">WHERE</span> <span class="col">t.status</span> != <span class="str">'CANCELLED'</span>
+<span class="kw">GROUP BY</span>
+    <span class="col">c.cp_id</span>, <span class="col">c.cp_name</span>,
+    <span class="col">c.credit_limit</span>
+<span class="kw">HAVING</span>
+    <span class="fn">SUM</span>(<span class="col">t.amount</span>) > <span class="col">c.credit_limit</span>
+<span class="kw">ORDER BY</span> excess <span class="kw">DESC</span>;</div>
+    <div id="lab-3-result" style="display:none;margin-top:var(--sp1)"><div class="result-sim"><div class="result-header"><div class="result-dot"></div><span>3 rows</span></div><table class="result-table"><tr><th>cp_name</th><th>credit_limit</th><th>exposure</th><th>excess</th></tr><tr><td>Titan Hedge</td><td>5,000,000</td><td>7,821,450</td><td>2,821,450</td></tr><tr><td>Euro Capital</td><td>2,000,000</td><td>2,441,200</td><td>441,200</td></tr><tr><td>NordBank</td><td>10,000,000</td><td>10,102,800</td><td>102,800</td></tr></table></div></div>
+  </div>
+
+  <div class="card lab-card" data-level="intermediate" id="lab-4">
+    <div class="card-header"><span class="badge badge-warn">LAB 4</span><span class="badge badge-blue">INTERMEDIATE</span></div>
+    <div class="t-md mb1">Multi-Currency P&L in USD</div>
+    <div class="t-sm muted mb2">Produce a P&L summary converting all currencies to USD using the fx_rates table. Show account_code, local_amount, currency, usd_amount.</div>
+    <textarea placeholder="-- Write your SQL here..." id="lab-4-input" aria-label="SQL input challenge 4"></textarea>
+    <div style="display:flex;gap:var(--sp1);margin-top:var(--sp1);flex-wrap:wrap">
+      <button class="btn btn-teal btn-sm" onclick="toggleAnswer('lab-4')">Reveal Answer</button>
+      <button class="btn btn-ghost btn-sm" onclick="simResult('lab-4')">Simulate Result</button>
+    </div>
+    <div class="answer-reveal" id="lab-4-answer"><span class="kw">SELECT</span>
+    <span class="col">jl.account_id</span>,
+    <span class="col">jl.currency</span>,
+    <span class="fn">SUM</span>(<span class="col">jl.debit</span>
+        - <span class="col">jl.credit</span>)      <span class="kw">AS</span> local_amount,
+    <span class="fn">SUM</span>((<span class="col">jl.debit</span>
+        - <span class="col">jl.credit</span>)
+        * <span class="col">fx.rate</span>)       <span class="kw">AS</span> usd_amount
+<span class="kw">FROM</span> <span class="tbl">journal_lines</span> jl
+<span class="kw">JOIN</span> <span class="tbl">journal_entries</span> je
+    <span class="kw">ON</span> <span class="col">jl.entry_id</span> = <span class="col">je.entry_id</span>
+<span class="kw">JOIN</span> <span class="tbl">fx_rates</span> fx
+    <span class="kw">ON</span> <span class="col">jl.currency</span>
+        = <span class="col">fx.from_currency</span>
+   <span class="kw">AND</span> <span class="col">fx.to_currency</span> = <span class="str">'USD'</span>
+   <span class="kw">AND</span> <span class="col">fx.rate_date</span>
+        = <span class="col">je.entry_date</span>
+<span class="kw">WHERE</span> <span class="col">je.status</span> = <span class="str">'POSTED'</span>
+  <span class="kw">AND</span> <span class="col">je.entry_date</span>
+      >= <span class="str">'2024-01-01'</span>
+<span class="kw">GROUP BY</span>
+    <span class="col">jl.account_id</span>,
+    <span class="col">jl.currency</span>
+<span class="kw">ORDER BY</span> usd_amount <span class="kw">DESC</span>;</div>
+    <div id="lab-4-result" style="display:none;margin-top:var(--sp1)"><div class="result-sim"><div class="result-header"><div class="result-dot"></div><span>Sample results</span></div><table class="result-table"><tr><th>account_id</th><th>currency</th><th>local_amount</th><th>usd_amount</th></tr><tr><td>GL-4001</td><td>EUR</td><td>2,400,000.00</td><td>2,604,000.00</td></tr><tr><td>GL-4002</td><td>GBP</td><td>1,100,000.00</td><td>1,397,000.00</td></tr><tr><td>GL-4003</td><td>JPY</td><td>180,000,000</td><td>1,200,000.00</td></tr></table></div></div>
+  </div>
+
+  <div class="card lab-card" data-level="advanced" id="lab-5">
+    <div class="card-header"><span class="badge badge-warn">LAB 5</span><span class="badge badge-danger">ADVANCED</span></div>
+    <div class="t-md mb1">Recursive Account Hierarchy</div>
+    <div class="t-sm muted mb2">Build a full account hierarchy tree using recursive CTE on accounts.parent_id. Show account_name, depth, full_path, and rollup balance at each level.</div>
+    <textarea placeholder="-- Write your SQL here..." id="lab-5-input" aria-label="SQL input challenge 5"></textarea>
+    <div style="display:flex;gap:var(--sp1);margin-top:var(--sp1);flex-wrap:wrap">
+      <button class="btn btn-teal btn-sm" onclick="toggleAnswer('lab-5')">Reveal Answer</button>
+      <button class="btn btn-ghost btn-sm" onclick="simResult('lab-5')">Simulate Result</button>
+    </div>
+    <div class="answer-reveal" id="lab-5-answer"><span class="kw">WITH RECURSIVE</span> <span class="tbl">account_tree</span> <span class="kw">AS</span> (
+    <span class="cmt">-- Anchor: root accounts</span>
+    <span class="kw">SELECT</span>
+        <span class="col">account_id</span>,
+        <span class="col">account_code</span>,
+        <span class="col">account_name</span>,
+        <span class="col">parent_id</span>,
+        <span class="col">balance</span>,
+        <span class="num">0</span> <span class="kw">AS</span> depth,
+        <span class="col">account_name</span>::text <span class="kw">AS</span> full_path
+    <span class="kw">FROM</span> <span class="tbl">accounts</span>
+    <span class="kw">WHERE</span> <span class="col">parent_id</span> <span class="kw">IS NULL</span>
+    <span class="kw">UNION ALL</span>
+    <span class="cmt">-- Recursive: child accounts</span>
+    <span class="kw">SELECT</span>
+        <span class="col">a.account_id</span>,
+        <span class="col">a.account_code</span>,
+        <span class="col">a.account_name</span>,
+        <span class="col">a.parent_id</span>,
+        <span class="col">a.balance</span>,
+        <span class="col">at.depth</span> + <span class="num">1</span>,
+        <span class="col">at.full_path</span> || <span class="str">' > '</span>
+            || <span class="col">a.account_name</span>
+    <span class="kw">FROM</span> <span class="tbl">accounts</span> a
+    <span class="kw">JOIN</span> <span class="tbl">account_tree</span> at
+        <span class="kw">ON</span> <span class="col">a.parent_id</span>
+            = <span class="col">at.account_id</span>
+)
+<span class="kw">SELECT</span>
+    <span class="col">depth</span>,
+    <span class="fn">REPEAT</span>(<span class="str">'  '</span>, depth)
+        || <span class="col">account_name</span> <span class="kw">AS</span> indented_name,
+    <span class="col">full_path</span>,
+    <span class="col">balance</span>
+<span class="kw">FROM</span> <span class="tbl">account_tree</span>
+<span class="kw">ORDER BY</span> <span class="col">full_path</span>;</div>
+    <div id="lab-5-result" style="display:none;margin-top:var(--sp1)"><div class="result-sim"><div class="result-header"><div class="result-dot"></div><span>Hierarchical result</span></div><table class="result-table"><tr><th>depth</th><th>indented_name</th><th>balance</th></tr><tr><td>0</td><td>Assets</td><td>48,200,000</td></tr><tr><td>1</td><td>&nbsp;&nbsp;Current Assets</td><td>12,400,000</td></tr><tr><td>2</td><td>&nbsp;&nbsp;&nbsp;&nbsp;Cash & Equivalents</td><td>5,100,000</td></tr><tr><td>2</td><td>&nbsp;&nbsp;&nbsp;&nbsp;Accounts Receivable</td><td>7,300,000</td></tr></table></div></div>
+  </div>
+
+  <div class="card lab-card" data-level="advanced" id="lab-6">
+    <div class="card-header"><span class="badge badge-warn">LAB 6</span><span class="badge badge-danger">ADVANCED</span></div>
+    <div class="t-md mb1">30-Day Rolling Average & Anomaly Detection</div>
+    <div class="t-sm muted mb2">For each account, compute the 30-day rolling average daily transaction volume. Flag any day where actual volume deviates more than 3x from the rolling average.</div>
+    <textarea placeholder="-- Write your SQL here..." id="lab-6-input" aria-label="SQL input challenge 6"></textarea>
+    <div style="display:flex;gap:var(--sp1);margin-top:var(--sp1);flex-wrap:wrap">
+      <button class="btn btn-teal btn-sm" onclick="toggleAnswer('lab-6')">Reveal Answer</button>
+      <button class="btn btn-ghost btn-sm" onclick="simResult('lab-6')">Simulate Result</button>
+    </div>
+    <div class="answer-reveal" id="lab-6-answer"><span class="kw">WITH</span> <span class="tbl">daily_vol</span> <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        <span class="col">account_id</span>,
+        <span class="fn">DATE</span>(<span class="col">txn_date</span>) <span class="kw">AS</span> day,
+        <span class="fn">SUM</span>(<span class="col">amount</span>)    <span class="kw">AS</span> daily_amount,
+        <span class="fn">COUNT</span>(*)       <span class="kw">AS</span> daily_count
+    <span class="kw">FROM</span> <span class="tbl">transactions</span>
+    <span class="kw">WHERE</span> <span class="col">status</span> = <span class="str">'SETTLED'</span>
+    <span class="kw">GROUP BY</span> <span class="col">account_id</span>,
+        <span class="fn">DATE</span>(<span class="col">txn_date</span>)
+),
+<span class="tbl">rolling</span> <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        <span class="col">account_id</span>,
+        <span class="col">day</span>,
+        <span class="col">daily_amount</span>,
+        <span class="fn">AVG</span>(<span class="col">daily_amount</span>) <span class="kw">OVER</span> (
+            <span class="kw">PARTITION BY</span> <span class="col">account_id</span>
+            <span class="kw">ORDER BY</span> <span class="col">day</span>
+            <span class="kw">ROWS BETWEEN</span> <span class="num">29</span>
+                <span class="kw">PRECEDING AND CURRENT ROW</span>
+        ) <span class="kw">AS</span> rolling_30d_avg
+    <span class="kw">FROM</span> <span class="tbl">daily_vol</span>
+)
+<span class="kw">SELECT</span>
+    <span class="col">account_id</span>,
+    <span class="col">day</span>,
+    <span class="col">daily_amount</span>,
+    <span class="fn">ROUND</span>(<span class="col">rolling_30d_avg</span>, <span class="num">2</span>)
+        <span class="kw">AS</span> avg_30d,
+    <span class="fn">ROUND</span>(<span class="col">daily_amount</span>
+        / <span class="fn">NULLIF</span>(<span class="col">rolling_30d_avg</span>, <span class="num">0</span>),
+        <span class="num">2</span>)               <span class="kw">AS</span> deviation_ratio,
+    <span class="str">'VOLUME_SPIKE'</span>   <span class="kw">AS</span> alert
+<span class="kw">FROM</span> <span class="tbl">rolling</span>
+<span class="kw">WHERE</span>
+    <span class="col">daily_amount</span> > <span class="col">rolling_30d_avg</span> * <span class="num">3</span>
+<span class="kw">ORDER BY</span> deviation_ratio <span class="kw">DESC</span>;</div>
+    <div id="lab-6-result" style="display:none;margin-top:var(--sp1)"><div class="result-sim"><div class="result-header"><div class="result-dot"></div><span>Anomaly results</span></div><table class="result-table"><tr><th>account_id</th><th>day</th><th>daily_amount</th><th>avg_30d</th><th>deviation</th></tr><tr><td>ACC-014</td><td>2024-03-15</td><td>4,820,000</td><td>941,200</td><td style="color:var(--accent-danger)">5.12x</td></tr><tr><td>ACC-031</td><td>2024-07-04</td><td>2,100,000</td><td>488,000</td><td style="color:var(--accent-warn)">4.30x</td></tr></table></div></div>
+  </div>
+
+  <!-- More lab selector -->
+  <div class="card">
+    <div class="card-header"><span class="badge badge-blue">MORE CHALLENGES</span></div>
+    <div class="select-wrap mb2">
+      <select id="lab-selector" onchange="showLabHint()" aria-label="Select additional challenge">
+        <option value="">— Choose a topic —</option>
+        <option value="scd">SCD Type 2: Detect account reclassification history</option>
+        <option value="gap">Gap Detection: Missing transaction sequences</option>
+        <option value="sox">SOX: Self-approved entries report</option>
+        <option value="aml">AML: Rapid round-trip transactions</option>
+        <option value="deadlock">Deadlock: Retry pattern in PL/pgSQL</option>
+        <option value="partition">Partition: Auto-create monthly partition</option>
+      </select>
+    </div>
+    <div id="lab-hint" style="display:none"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: NOTES
+═══════════════════════════════════════════════════ -->
+<section id="screen-notes" class="screen" aria-label="Notes">
+  <div class="page-title">My Notes</div>
+  <div class="page-subtitle">Capture insights as you learn</div>
+  <div class="card mb2">
+    <div class="t-sm" style="font-weight:600;margin-bottom:var(--sp1)">Add Note</div>
+    <div class="select-wrap mb1">
+      <select id="note-tag" aria-label="Note category">
+        <option value="SQL">SQL</option><option value="JOINS">JOINS</option>
+        <option value="PERFORMANCE">PERFORMANCE</option><option value="FINANCE">FINANCE</option>
+        <option value="ACID">ACID</option><option value="INDEXING">INDEXING</option>
+        <option value="WAREHOUSE">WAREHOUSE</option><option value="ETL">ETL</option>
+        <option value="REGULATORY">REGULATORY</option><option value="DIALECTS">DIALECTS</option>
+        <option value="GENERAL">GENERAL</option>
+      </select>
+    </div>
+    <textarea id="note-input" placeholder="Write your note, insight, or SQL snippet here..." aria-label="Note text"></textarea>
+    <button class="btn btn-primary full-width mt1" onclick="addNote()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Save Note
+    </button>
+  </div>
+  <div class="flex-between mb2">
+    <div class="t-sm" style="font-weight:600">Saved Notes</div>
+    <span id="notes-count-label" class="t-xs muted mono">0 notes</span>
+  </div>
+  <div class="notes-grid" id="notes-container">
+    <div class="card" style="text-align:center;padding:var(--sp4)">
+      <div style="font-size:32px;margin-bottom:var(--sp1)">📝</div>
+      <div class="t-sm muted">No notes yet. Add your first insight above.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     BOTTOM NAVIGATION — 24px icons, scrollable
+═══════════════════════════════════════════════════ -->
+<nav id="bottom-nav" role="navigation" aria-label="Main navigation">
+  <button type="button" class="nav-btn active" data-screen="dashboard" onclick="navigate('dashboard')" aria-label="Dashboard" aria-current="page">
+    <div class="nav-icon-wrap"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+    <span>Home</span>
+  </button>
+  <button type="button" class="nav-btn" data-screen="sql" onclick="navigate('sql')" aria-label="SQL Basics">
+    <div class="nav-icon-wrap"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+    <span>SQL</span>
+  </button>
+  <button type="button" class="nav-btn" data-screen="financial" onclick="navigate('financial')" aria-label="Financial Queries">
+    <div class="nav-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+    <span>Finance</span>
+  </button>
+  <button type="button" class="nav-btn" data-screen="advanced" onclick="navigate('advanced')" aria-label="Advanced Topics">
+    <div class="nav-icon-wrap"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+    <span>Advanced</span>
+  </button>
+  <button type="button" class="nav-btn" data-screen="warehouse" onclick="navigate('warehouse')" aria-label="Data Warehousing">
+    <div class="nav-icon-wrap"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+    <span>DW</span>
+  </button>
+  <button type="button" class="nav-btn" data-screen="dialects" onclick="navigate('dialects')" aria-label="SQL Dialects">
+    <div class="nav-icon-wrap"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+    <span>Dialects</span>
+  </button>
+  <button type="button" class="nav-btn" data-screen="etl" onclick="navigate('etl')" aria-label="ETL Pipelines">
+    <div class="nav-icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+    <span>ETL</span>
+  </button>
+  <button type="button" class="nav-btn" data-screen="regulatory" onclick="navigate('regulatory')" aria-label="Regulatory">
+    <div class="nav-icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+    <span>Regs</span>
+  </button>
+  <button type="button" class="nav-btn" data-screen="lab" onclick="navigate('lab')" aria-label="Practice Lab">
+    <div class="nav-icon-wrap"><svg viewBox="0 0 24 24"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/><path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z"/><path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"/><path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z"/><path d="M15.5 19H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"/><path d="M10 9.5C10 8.67 9.33 8 8.5 8h-5C2.67 8 2 8.67 2 9.5S2.67 11 3.5 11h5c.83 0 1.5-.67 1.5-1.5z"/><path d="M8.5 5H10V3.5C10 2.67 9.33 2 8.5 2S7 2.67 7 3.5 7.67 5 8.5 5z"/></svg></div>
+    <span>Lab</span>
+  </button>
+  <button type="button" class="nav-btn" data-screen="notes" onclick="navigate('notes')" aria-label="Notes">
+    <div class="nav-icon-wrap"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+    <span>Notes</span>
+  </button>
+</nav>
+</div>
+
+<script>
+// ─── NAVIGATION ───────────────────────────────────
+function navigate(screen) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.setAttribute('aria-hidden','true');
+  });
+  const t = document.getElementById('screen-'+screen);
+  if (t) { t.classList.add('active'); t.removeAttribute('aria-hidden'); t.scrollTop=0; }
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    const a = b.dataset.screen===screen;
+    b.classList.toggle('active',a);
+    b.setAttribute('aria-current',a?'page':'false');
+  });
+  updateDashStats();
+}
+
+// ─── EXPANDABLE ───────────────────────────────────
+function toggleExpand(btn) {
+  const c = btn.nextElementSibling;
+  const o = c.classList.contains('open');
+  c.classList.toggle('open',!o);
+  btn.setAttribute('aria-expanded',String(!o));
+}
+
+// ─── QUIZ ─────────────────────────────────────────
+const quizMsgs = {
+  'quiz-1':'BETWEEN efficiently uses B-tree indexes for date ranges.',
+  'quiz-2':'LEFT JOIN preserves all accounts even with zero transactions.',
+  'quiz-3':'HAVING filters groups after aggregation. WHERE filters rows before.',
+  'quiz-4':'LEFT JOIN + IS NULL is the standard anti-join pattern.',
+  'quiz-5':'NULLIF(col,0) returns NULL when col=0, preventing division-by-zero.',
+  'quiz-6':'SERIALIZABLE prevents all anomalies including phantom reads.',
+  'quiz-7':'A Seq Scan on a large table usually means a missing or unused index.',
+  'quiz-8':'CONCURRENTLY requires a unique index to avoid full table lock.',
+  'quiz-9':'SCD Type 2 creates a new row per change, preserving full history.',
+  'quiz-10':'WITH RECURSIVE replaces Oracle CONNECT BY in standard SQL.',
+  'quiz-11':'MERGE/UPSERT makes jobs idempotent — safe to re-run on failures.',
+  'quiz-12':'Group by day, filter sub-threshold transactions, HAVING total >= limit.',
+};
+function checkQuiz(id, btn, result) {
+  const c = document.getElementById(id);
+  const fb = document.getElementById(id+'-fb');
+  if (!fb || fb.classList.contains('show')) return;
+  c.querySelectorAll('.quiz-option').forEach(b => { b.disabled=true; b.style.opacity='0.6'; });
+  btn.style.opacity='1'; btn.classList.add(result);
+  fb.classList.add('show',result);
+  fb.textContent = result==='correct'
+    ? '✓ Correct! ' + (quizMsgs[id]||'')
+    : '✗ Not quite. Review the concept above.';
+}
+
+// ─── DIALECT TABS ─────────────────────────────────
+function switchDialect(btn, id) {
+  btn.closest('.card').querySelectorAll('.dtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  btn.closest('.card').querySelectorAll('.dialect-panel').forEach(p=>p.classList.remove('active'));
+  const panel = document.getElementById('d'+id);
+  if (panel) panel.classList.add('active');
+}
+
+// ─── LAB FILTER ───────────────────────────────────
+function filterLab(btn, level) {
+  // Scope to parent container only - avoids clearing dialect tabs on other screens
+  const container = btn.closest('.flex-between');
+  if (container) container.querySelectorAll('.dtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.lab-card').forEach(c => {
+    c.style.display = (level==='all' || c.dataset.level===level) ? 'block' : 'none';
+  });
+}
+
+// ─── PRACTICE LAB ─────────────────────────────────
+function toggleAnswer(id) {
+  const el = document.getElementById(id+'-answer');
+  if (!el) return;
+  el.classList.toggle('show');
+  showToast(el.classList.contains('show') ? 'Answer revealed' : 'Answer hidden');
+}
+function simResult(id) {
+  const el = document.getElementById(id+'-result');
+  if (!el) return;
+  const isHidden = el.dataset.visible !== 'true';
+  el.style.display = isHidden ? 'block' : 'none';
+  el.dataset.visible = isHidden ? 'true' : 'false';
+  if (isHidden) showToast('Simulated result shown');
+}
+
+const labHints = {
+  scd:{t:'SCD Type 2 Challenge',h:'Query WHERE account_id = X and filter by valid_from/valid_to to retrieve the historical classification at any point in time.',q:'SELECT account_class FROM dim_account\nWHERE account_id = \'GL-4001\'\n  AND \'2022-03-31\' BETWEEN valid_from\n  AND COALESCE(valid_to, \'9999-12-31\');'},
+  gap:{t:'Gap Detection Challenge',h:'Use LAG() to get the previous reference_no, then identify where the gap > 1.',q:'SELECT prev_ref, curr_ref,\n  curr_ref - prev_ref - 1 AS missing\nFROM (\n  SELECT reference_no AS curr_ref,\n    LAG(reference_no) OVER\n      (ORDER BY reference_no) AS prev_ref\n  FROM transactions\n) g\nWHERE curr_ref - prev_ref > 1;'},
+  sox:{t:'SOX Self-Approval Challenge',h:'JOIN journal_entries twice — once on created_by, once on approved_by — and compare the user IDs.',q:'SELECT entry_id, amount,\n  u1.username AS creator,\n  u2.username AS approver\nFROM journal_entries je\nJOIN users u1 ON je.created_by = u1.id\nJOIN users u2 ON je.approved_by = u2.id\nWHERE je.created_by = je.approved_by\n  AND je.status = \'POSTED\';'},
+  aml:{t:'AML Round-Trip Challenge',h:'Find payments from A to B within 48 hours of a payment from B to A for similar amounts.',q:'SELECT a.txn_id, a.account_id AS from_acct,\n  b.account_id AS to_acct,\n  a.amount, b.amount AS return_amount\nFROM transactions a\nJOIN transactions b\n  ON a.counterparty_id = b.account_id\n AND b.counterparty_id = a.account_id\n AND ABS(a.amount - b.amount) < a.amount * 0.05\n AND b.txn_date BETWEEN a.txn_date\n     AND a.txn_date + INTERVAL \'2 days\';'},
+  deadlock:{t:'Deadlock Retry Pattern',h:'Use a loop with exception handler in PL/pgSQL to catch deadlock_detected and retry up to 3 times.',q:'DO $$\nDECLARE retries INT := 0;\nBEGIN\n  LOOP\n    BEGIN\n      -- your transaction here\n      EXIT; -- success\n    EXCEPTION\n      WHEN deadlock_detected THEN\n        retries := retries + 1;\n        IF retries >= 3 THEN RAISE; END IF;\n        PERFORM pg_sleep(0.1 * retries);\n    END;\n  END LOOP;\nEND; $$;'},
+  partition:{t:'Auto-Partition Challenge',h:'Use a function + dynamic SQL to create a monthly partition automatically.',q:'CREATE OR REPLACE FUNCTION\n  create_month_partition(yr INT, mo INT)\nRETURNS void LANGUAGE plpgsql AS $$\nBEGIN\n  EXECUTE format(\n    \'CREATE TABLE IF NOT EXISTS\n    transactions_%s_%s\n    PARTITION OF transactions\n    FOR VALUES FROM (%L) TO (%L)\',\n    yr, lpad(mo::text,2,\'0\'),\n    make_date(yr,mo,1),\n    make_date(yr,mo,1)+\'1 month\'::interval\n  );\nEND; $$;'},
+};
+
+function showLabHint() {
+  const v = document.getElementById('lab-selector').value;
+  const el = document.getElementById('lab-hint');
+  if (!v || !labHints[v]) { el.style.display='none'; return; }
+  const d = labHints[v];
+  el.style.display='block';
+  el.innerHTML=`
+    <div style="margin-bottom:var(--sp1)"><span class="badge badge-teal">${d.t}</span></div>
+    <p class="t-sm muted mb2">${d.h}</p>
+    <div class="sql-block" style="font-size:var(--size-xs)">${d.q.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>').replace(/ /g,'&nbsp;')}</div>
+  `;
+}
+
+// ─── COPY CODE ────────────────────────────────────
+function copyCode(btn) {
+  const block = btn.closest('.sql-block');
+  const clone = block.cloneNode(true);
+  const cb = clone.querySelector('.copy-btn');
+  if (cb) cb.remove();
+  const text = clone.innerText.trim();
+  const doFallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); btn.textContent='copied!'; }
+    catch(e) { btn.textContent='error'; }
+    document.body.removeChild(ta);
+    setTimeout(()=>btn.textContent='copy',2000);
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(()=>{
+      btn.textContent='copied!';
+      setTimeout(()=>btn.textContent='copy',2000);
+    }).catch(doFallback);
+  } else { doFallback(); }
+}
+
+// ─── NOTES ────────────────────────────────────────
+let notes=[];
+function loadNotes(){
+  try{notes=JSON.parse(localStorage.getItem('findb-v3-notes')||'[]');}
+  catch(e){notes=[];}
+  renderNotes(); updateDashStats();
+}
+function saveNotes(){
+  try{localStorage.setItem('findb-v3-notes',JSON.stringify(notes));}catch(e){}
+}
+function addNote(){
+  const inp=document.getElementById('note-input');
+  const tag=document.getElementById('note-tag');
+  const text=inp.value.trim();
+  if(!text){showToast('Please enter a note');return;}
+  notes.unshift({id:Date.now().toString(),tag:tag.value,text,ts:new Date().toISOString()});
+  saveNotes(); inp.value=''; renderNotes(); updateDashStats(); showToast('Note saved');
+}
+function deleteNote(id){
+  notes=notes.filter(n=>n.id!==id);
+  saveNotes(); renderNotes(); updateDashStats(); showToast('Note deleted');
+}
+function editNote(id){
+  const n=notes.find(n=>n.id===id);
+  if(!n)return;
+  const overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(7,11,24,0.85);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px';
+  overlay.innerHTML='<div style="background:var(--bg-elevated);border:1px solid var(--border-active);border-radius:10px;padding:16px;width:100%;max-width:400px">'
+    +'<div style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);margin-bottom:8px">EDIT NOTE #'+esc(n.tag)+'</div>'
+    +'<textarea id="edit-ta" style="width:100%;min-height:120px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:6px;color:var(--text-primary);font-family:var(--font-mono);font-size:13px;padding:8px 16px;resize:vertical;line-height:1.5">'+esc(n.text)+'</textarea>'
+    +'<div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end">'
+    +'<button class="edit-cancel" style="min-height:36px;padding:0 12px;background:transparent;border:1px solid var(--border-subtle);border-radius:6px;color:var(--text-secondary);font-family:var(--font-mono);font-size:11px;cursor:pointer">Cancel</button>'
+    +'<button class="edit-save" style="min-height:36px;padding:0 12px;background:var(--accent-primary);border:none;border-radius:6px;color:#fff;font-family:var(--font-mono);font-size:11px;cursor:pointer">Save</button>'
+    +'</div></div>';
+  document.body.appendChild(overlay);
+  const ta=overlay.querySelector('#edit-ta');
+  ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length);
+  overlay.querySelector('.edit-save').addEventListener('click',function(){
+    const val=ta.value.trim();
+    if(val){n.text=val;n.ts=new Date().toISOString();saveNotes();renderNotes();showToast('Note updated');}
+    overlay.remove();
+  });
+  overlay.querySelector('.edit-cancel').addEventListener('click',function(){overlay.remove();});
+  overlay.addEventListener('click',function(e){if(e.target===overlay)overlay.remove();});
+}
+function renderNotes(){
+  const c=document.getElementById('notes-container');
+  const l=document.getElementById('notes-count-label');
+  if(!c)return;
+  l.textContent=notes.length+' note'+(notes.length!==1?'s':'');
+  if(!notes.length){
+    c.innerHTML=`<div class="card" style="text-align:center;padding:var(--sp4)"><div style="font-size:32px;margin-bottom:var(--sp1)">📝</div><div class="t-sm muted">No notes yet.</div></div>`;
+    return;
+  }
+  c.innerHTML=notes.map(n=>{
+    const d=new Date(n.ts);
+    const ts=d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    return`<div class="note-card" role="article">
+      <div class="note-header">
+        <span class="note-tag">#${esc(n.tag)}</span>
+        <span class="note-ts">${ts}</span>
+      </div>
+      <div class="note-body">${esc(n.text)}</div>
+      <div class="note-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editNote('${n.id}')" aria-label="Edit">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteNote('${n.id}')" aria-label="Delete">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ─── DASHBOARD ────────────────────────────────────
+function updateDashStats(){
+  const c=document.getElementById('dash-notes-count');
+  if(c)c.textContent=notes.length;
+  const pct=Math.min(notes.length*3.5,100);
+  const bar=document.getElementById('overall-progress');
+  const lbl=document.getElementById('progress-label');
+  if(bar)bar.style.width=pct+'%';
+  if(lbl)lbl.textContent=notes.length?`${notes.length} note${notes.length>1?'s':''} saved — keep building knowledge!`:'Start your first module';
+}
+
+// ─── TOAST ────────────────────────────────────────
+let toastT;
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ─── PWA INSTALL ──────────────────────────────────
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  const b=document.getElementById('install-banner');
+  if(b)b.classList.add('visible');
+});
+document.getElementById('install-btn').addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const{outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('install-banner').classList.remove('visible');
+  showToast(outcome==='accepted'?'App installed!':'Install dismissed');
+});
+document.getElementById('install-dismiss').addEventListener('click',()=>{
+  document.getElementById('install-banner').classList.remove('visible');
+});
+
+// ─── SERVICE WORKER ───────────────────────────────
+const sw=`const C='findb-v3';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/'])));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim();});
+self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/'))));});`;
+if('serviceWorker' in navigator){
+  const blob=new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+// ─── INIT ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  loadNotes();
+  document.querySelectorAll('.screen').forEach(s=>{
+    if(!s.classList.contains('active'))s.setAttribute('aria-hidden','true');
+  });
+});
+</script>
+</body>
+</html>
